@@ -15,3 +15,12 @@ root.children[0].click();assert.equal(opened.b.name,'ค่ากิน');assert
 renderBudgetBreakdown({root,budgets,transactions,day:'2026-12-01',money,onOpen(){}});assert.match(root.children[0].textContent,/คงเหลือ฿2800.00/);
 renderBudgetBreakdown({root,budgets:[],transactions,day:'2026-11-11',money,onOpen(){}});assert.equal(root.hidden,true);assert.equal(root.children.length,0);
 console.log('PASS split overview: independent totals, monthly rollover, pending/future, excluded cancelled/income, over budget and details');
+
+const {createPlanningRenderer}=await import('../app-planning.js');
+const {budgetSummary}=await import('../finance-core.js');
+const nodes=new Map(),$=id=>{if(!nodes.has(id))nodes.set(id,document.createElement('div'));return nodes.get(id)};
+let day='2026-11-11';
+const planning=createPlanningRenderer({$,money,esc:String,bangkokDay:()=>day,budgetSummary,getBudgets:()=>budgets,getTransactions:()=>transactions});
+const perDay=()=>{planning.renderBudget();return [...$('budgetList').querySelectorAll('.budget-daily b')].map(e=>e.textContent)};
+assert.deepEqual(perDay(),['฿84.99','฿0.00']);
+day='2026-11-30';assert.deepEqual(perDay(),['฿1699.75','฿0.00']);
