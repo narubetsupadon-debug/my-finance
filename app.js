@@ -3,9 +3,9 @@ import {serializeFinanceBackup,verifyFinanceBackup} from './finance-backup.js?v=
 import {financeSaveFeedback,showFinanceSaveError,createFinanceFetch,bangkokDay,bangkokDate,readAll,budgetSummary,monthlyDue,billDue,recurringBillMonthStatus,lockFinanceForm,createRetrySafeInsert,recordFinanceError,debtPaymentProgress} from './finance-core.js?v=20261023-quality02&payment=10&billfix=24';
 import {fetchFinanceData,createRefreshCoordinator} from './app-data.js?v=20261023-quality02';
 import {createSummaryRenderer} from './summary-highest.js?v=20261023-quality02&period=17';
-import {createDashboardRenderer} from './app-dashboard.js?v=20261023-quality02&budget=21&billfix=24&home=26&credit=25';
+import {createDashboardRenderer} from './app-dashboard.js?v=20261023-quality02&budget=21&billfix=24&home=26&credit=26';
 import {createTransactionRenderer} from './app-transactions.js?v=20261023-quality02';
-import {createPlanningRenderer,debtLogoBrands,debtLogoOptions,bindDebtLogoPicker} from './app-planning.js?v=20261023-quality02&payments=14&billfix=24&credit=25';
+import {createPlanningRenderer,debtLogoBrands,debtLogoOptions,bindDebtLogoPicker} from './app-planning.js?v=20261023-quality02&payments=14&billfix=24&credit=26';
 import {findDuplicateCandidates,runDataHealthCheck} from './app-safety.js?v=20261023-quality02';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.4'
 const retrySafeInsert=createRetrySafeInsert();
@@ -1161,7 +1161,12 @@ window.openEntity=(type,id=null)=>{if(!user||$('entityForm').querySelector('butt
   title.textContent='อัปเดตวงเงินคงเหลือ';
   f.innerHTML='<div class="field full"><b>'+esc(d.name)+'</b><small>วงเงินทั้งหมด '+money(limit)+' · คงเหลือเดิม '+money(Math.max(0,limit-editing.used))+'</small></div><div class="field full"><label for="creditAvailable">วงเงินคงเหลือล่าสุดจากแอปบัตร</label><input id="creditAvailable" name="available" required type="number" inputmode="decimal" min="0" max="'+limit+'" step="0.01" placeholder="0.00"><small id="creditUsedPreview" aria-live="polite"></small></div><small class="field full muted">ปรับเฉพาะยอดใช้บัตร ไม่มีการบันทึกรายจ่ายหรือการชำระเงิน</small>';
   const input=f.querySelector('#creditAvailable');
-  input.oninput=()=>{f.querySelector('#creditUsedPreview').textContent=input.validity.valid?'ยอดใช้หลังปรับ '+money((Math.round(limit*100)-Math.round(input.valueAsNumber*100))/100):''};
+  input.oninput=()=>{
+   const output=f.querySelector('#creditUsedPreview');
+   if(!input.validity.valid){output.textContent=input.value?'กรอกยอดระหว่าง 0 ถึง '+money(limit)+' โดยใช้ทศนิยมไม่เกิน 2 ตำแหน่ง':'';return}
+   const cents=Math.round(input.valueAsNumber*100),delta=cents-Math.max(0,Math.round(limit*100)-Math.round(editing.used*100));
+   output.textContent=(delta===0?'วงเงินคงเหลือเท่าเดิม':'วงเงินคงเหลือ'+(delta>0?'เพิ่มขึ้น ':'ลดลง ')+money(Math.abs(delta)/100))+' · ยอดใช้หลังปรับ '+money((Math.round(limit*100)-cents)/100);
+  };
  }
  if(type==='category'){x=id?categories.find(v=>v.id===id):null;title.textContent=(id?'แก้ไข':'เพิ่ม')+'หมวดหมู่';f.innerHTML='<div class="field full"><label>ชื่อหมวด</label><input name="name" required value="'+esc(x?.name||'')+'"></div><div class="field"><label>ประเภท</label><select name="type"><option value="expense" '+(x?.type!=='income'?'selected':'')+'>รายจ่าย</option><option value="income" '+(x?.type==='income'?'selected':'')+'>รายรับ</option></select></div><div class="field"><label>ไอคอน Emoji</label><input name="icon" value="'+esc(x?.icon||'🏷️')+'"></div>'}
  if(type==='account'){x=id?accounts.find(v=>v.id===id):null;title.textContent=(id?'แก้ไข':'เพิ่ม')+'บัญชี';f.innerHTML='<div class="field full"><label>ชื่อบัญชี / ชื่อสมุด</label><input name="name" required value="'+esc(x?.name||'')+'"></div><div class="field"><label>ตัวย่อธนาคาร</label><input name="bank_code" maxlength="20" value="'+esc(x?.bank_code||'')+'" placeholder="เช่น KBANK"></div><div class="field"><label>เลขที่บัญชี</label><input name="account_number" inputmode="numeric" value="'+esc(x?.account_number||'')+'" placeholder="กรอกเฉพาะตัวเลข"></div><div class="field"><label>ประเภท</label><select name="account_type">'+['bank','cash','credit_card','e_wallet','other'].map(v=>'<option value="'+v+'" '+(x?.account_type===v?'selected':'')+'>'+v+'</option>').join('')+'</select></div><div class="field"><label>ยอดตั้งต้น</label><input name="opening_balance" type="number" step="0.01" value="'+(x?.opening_balance||0)+'"></div><div class="field full"><label>หมายเหตุ</label><input name="note" value="'+esc(x?.note||'')+'"></div>'}
@@ -1176,6 +1181,7 @@ $('entityForm').onsubmit=async e=>{
   const {id,limit,used}=editing,available=Number(fd.available);
   if(!String(fd.available??'').trim()||!Number.isFinite(available)||available<0||available>limit)return;
   const next=(Math.round(limit*100)-Math.round(available*100))/100;
+  if(next===used){$('entityDialog').close();showAppToast('ยอดตรงกันแล้ว ไม่ต้องปรับ');return}
   const unlock=lockFinanceForm($('entityForm'),$('entityDialog'));button.disabled=true;
   try{
    const {data,error}=await supabase.from('debts').update({outstanding_amount:next}).eq('id',id).eq('user_id',user.id).eq('is_active',true).eq('debt_type','credit_card').eq('original_amount',limit).eq('outstanding_amount',used).select('id').maybeSingle();
