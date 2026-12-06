@@ -57,7 +57,7 @@ async function page(html,js,data,expose,storage={},options={}){
  walletPage.el('debtList').querySelector('[data-edit="creditBalance"]').click();
  const availableInput=walletPage.el('creditAvailable');availableInput.value='10001';assert.equal(availableInput.validity.valid,false);
  availableInput.value='9150.12';availableInput.dispatchEvent(new walletPage.w.Event('input'));
- assert.match(walletPage.el('creditUsedPreview').textContent,/849.88/);
+ assert.match(walletPage.el('creditUsedPreview').textContent,/เพิ่มขึ้น.*50.12.*849.88/);
  await walletPage.el('entityForm').onsubmit({preventDefault(){},currentTarget:walletPage.el('entityForm')});
  assert.equal(walletData.debts[0].outstanding_amount,849.88);assert.deepEqual(Object.keys(walletPage.state.writes.at(-1).row),['outstanding_amount']);assert.equal(walletData.transactions.length,0);
  walletPage.w.openEntity('debt','logo1');
