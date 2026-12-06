@@ -2,11 +2,11 @@ import {createCapacityMonitor} from './app-storage.js?v=20261023-quality02';
 import {serializeFinanceBackup,verifyFinanceBackup} from './finance-backup.js?v=20261023-quality02&backup=20';
 import {financeSaveFeedback,showFinanceSaveError,createFinanceFetch,bangkokDay,bangkokDate,readAll,budgetSummary,monthlyDue,billDue,recurringBillMonthStatus,lockFinanceForm,createRetrySafeInsert,recordFinanceError,debtPaymentProgress} from './finance-core.js?v=20261023-quality02&payment=10&billfix=24';
 import {fetchFinanceData,createRefreshCoordinator} from './app-data.js?v=20261023-quality02';
-import {createSummaryRenderer} from './summary-highest.js?v=20261023-quality02&period=17';
+import {createSummaryRenderer} from './summary-highest.js?v=20261023-quality02&period=17&review=28';
 import {createDashboardRenderer} from './app-dashboard.js?v=20261023-quality02&budget=21&billfix=24&home=26&credit=26';
 import {createTransactionRenderer} from './app-transactions.js?v=20261023-quality02';
 import {createPlanningRenderer,debtLogoBrands,debtLogoOptions,bindDebtLogoPicker} from './app-planning.js?v=20261023-quality02&payments=14&billfix=24&credit=26&daily=27';
-import {findDuplicateCandidates,runDataHealthCheck} from './app-safety.js?v=20261023-quality02';
+import {findDuplicateCandidates,findSlipCandidates,runDataHealthCheck} from './app-safety.js?v=20261023-quality02&review=28';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.4'
 const retrySafeInsert=createRetrySafeInsert();
 // Per-account, per-month write acknowledgements prevent an accidental second bill
@@ -1075,6 +1075,17 @@ window.openTx=(id=null)=>{
  if(id){const source=transactions.find(t=>t.id===id)?.source||'';if(source.startsWith('debt_payment:')){syncDebtPaymentLink();const link=source.slice('debt_payment:'.length);if(![...$('txDebtLink').options].some(o=>o.value===link)){const o=document.createElement('option');o.value=link;o.textContent='บัตรเดิมที่ไม่พบในรายการ';$('txDebtLink').append(o);}$('txDebtLink').value=link;}}
  renderCardPaymentSuggestions();txBaseline=txFingerprint();$('txDialog').showModal();requestAnimationFrame(()=>{$('txForm').scrollTop=0;});
 }
+let appliedSlip=null;
+function showSlipMatch(){
+ const notice=$('slipDuplicateNotice');if(!notice)return;
+ const current={transaction_date:$('txDate').value,amount:Number($('txAmount').value)};
+ if(!appliedSlip||current.transaction_date!==appliedSlip.transaction_date||Math.round(current.amount*100)!==Math.round(appliedSlip.amount*100)){appliedSlip=null;notice.classList.add('hidden');return;}
+ const matches=findSlipCandidates(current,transactions,editing.id);notice.classList.toggle('hidden',!matches.length);
+ if(matches.length)notice.textContent='⚠️ พบรายการยอดและวันที่ตรงกับสลิป: '+money(matches[0].amount)+' · '+(matches[0].description||'ไม่ระบุชื่อ')+' · ตรวจสอบก่อนบันทึก (อาจเป็นคนละรายการ)';
+}
+$('txForm').addEventListener('finance-slip-applied',()=>{appliedSlip={transaction_date:$('txDate').value,amount:Number($('txAmount').value)};showSlipMatch();});
+$('txDialog').addEventListener('close',()=>{appliedSlip=null;$('slipDuplicateNotice')?.classList.add('hidden');});
+for(const id of ['txDate','txAmount'])for(const event of ['input','change'])$(id).addEventListener(event,showSlipMatch);
 function txError(message){$('txError').dataset.saveState='failed';$('txError').textContent=message;$('txError').classList.remove('hidden');$('txError').scrollIntoView({block:'nearest'})}
 $('txForm').onsubmit=async e=>{
  e.preventDefault();const button=e.currentTarget.querySelector('button[type="submit"]');if(button.disabled)return;
@@ -1090,7 +1101,8 @@ $('txForm').onsubmit=async e=>{
   if(!allowedSubcategories.includes(row.subcategory))row.subcategory=null;
   
  if(!editing.id&&!duplicateOverride){
-  const duplicates=findDuplicateCandidates(row,transactions);
+  const slipMatches=appliedSlip&&row.transaction_date===appliedSlip.transaction_date&&Math.round(row.amount*100)===Math.round(appliedSlip.amount*100)?findSlipCandidates(row,transactions):[];
+  const duplicates=[...new Map([...findDuplicateCandidates(row,transactions),...slipMatches].map(x=>[x.id,x])).values()];
   if(duplicates.length){
    const first=duplicates[0],warning=$('txDuplicateWarning');
    $('txDuplicateText').textContent='พบ '+duplicates.length+' รายการใกล้เคียง · '+fmtDate(first.transaction_date)+' · '+money(first.amount)+' · '+first.description;

@@ -38,6 +38,8 @@ try{
  assert.equal(legend(pie)[0].fontColor,'#475569');
  assert.equal(legend(pie)[0].text,'ห้องเช่า 88.9%');
  assert.equal($('sumBalance').textContent,'-1250');
+ assert.match($('summarySamePeriodDates').textContent,/1–7/);
+ assert.equal($('summarySamePeriodValues').textContent,'2250 / 50');
  assert.equal($('sumRent').textContent,'1000');assert.equal($('sumRentFull').textContent,'2000');
  globalThis.document.documentElement={dataset:{resolvedTheme:'dark'}};
  render();

@@ -1,5 +1,6 @@
 import {sumTransactionAmounts} from './finance-core.js?v=20261023-quality02';
 import {createTotalDetails,bindTotal} from './total-details.js?v=20261023-quality02';
+import {analyzeExpenses} from './expense-analysis.js?v=20261023-quality02&review=28';
 // Current-month charts end at today; retain any explicitly recorded later date.
 export function summaryTimelineKeys(config,today,rows=[]){
  if(config.mode!=='days')return config.keys;
@@ -104,6 +105,18 @@ function renderSummary(){
  const inc=sumTransactionAmounts(rows,'income'),exp=sumTransactionAmounts(rows,'expense')
  $('sumIncome').textContent=money(inc);$('sumExpense').textContent=money(exp);$('sumBalance').textContent=money(inc-exp)
  $('summaryPeriodText').textContent='กำลังดู '+config.label
+ const compare=$('summarySamePeriod');
+ if(compare){
+  const c=analyzeExpenses({transactions,config,today,groupBy:excelGroup}).comparison;
+  compare.hidden=c.state==='select_month'||c.state==='future';
+  if(!compare.hidden){
+   const period='วันที่ 1–'+c.cutoff+' · '+c.month+' เทียบ '+c.previousMonth;
+   const current=c.currentRows.length?money(c.currentCents/100):'ไม่มีรายการ',previous=c.previousRows.length?money(c.previousCents/100):'ไม่มีรายการ';
+   const delta=c.state!=='ready'?'ข้อมูลยังไม่พอเปรียบเทียบ':c.deltaCents===0?'เท่าเดิม':(c.deltaCents>0?'เพิ่ม ':'ลด ')+money(Math.abs(c.deltaCents)/100)+(c.percent===null?'':' ('+Math.abs(c.percent).toFixed(1)+'%)');
+   $('summarySamePeriodDates').textContent=period;$('summarySamePeriodValues').textContent=current+' / '+previous;$('summarySamePeriodDelta').textContent=delta;
+   $('summarySamePeriodDelta').className=c.state==='ready'?(c.deltaCents>0?'expense':c.deltaCents<0?'income':'muted'):'muted';
+  }
+ }
  $('sumIncomeHint').textContent=config.label;$('sumExpenseHint').textContent=config.label
  $('sumBalanceHint').textContent=inc-exp>=0?'ยังเหลือ '+(inc?((inc-exp)/inc*100).toFixed(0):0)+'% ของรายรับ':'รายจ่ายมากกว่ารายรับ'
  document.querySelectorAll('[data-summary-range]').forEach(b=>{const active=b.dataset.summaryRange===selectedRange;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))})

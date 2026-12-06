@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {findDuplicateCandidates} from '../app-safety.js';
+import {findDuplicateCandidates,findSlipCandidates} from '../app-safety.js';
 
 const existing=[
  {id:'a',transaction_date:'2026-10-05',type:'expense',amount:85,description:'อาหารกลางวัน',category_id:'food',status:'paid'},
@@ -30,3 +30,9 @@ counts.orphanInstallments=1;assert.equal((await runDataHealthCheck({db})).orphan
 await assert.rejects(runDataHealthCheck({db:{rpc:async()=>({error:new Error('offline')})}}),/offline/);
 await assert.rejects(runDataHealthCheck({db:{rpc:async()=>({data:{}})}}),/ไม่ครบ/);
 console.log('PASS health check: one atomic RPC, linked amount/status issues, failed calls and incomplete results cannot report healthy');
+
+const slip={transaction_date:'2026-10-05',amount:85};
+assert.equal(findSlipCandidates(slip,existing).length,2);
+assert.equal(findSlipCandidates(slip,existing,'a')[0].id,'b');
+assert.equal(findSlipCandidates({...slip,amount:85.01},existing).length,0);
+assert.equal(findSlipCandidates(slip,existing.map(x=>({...x,status:'cancelled'}))).length,0);

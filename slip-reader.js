@@ -149,6 +149,7 @@ export function bindSlipReader(){
   status('เติมยอดและวันที่แล้ว เลือกหมวด/บัญชีเอง แล้วกดบันทึกตามปกติค่ะ');
   if($('slipSectionTitle'))$('slipSectionTitle').textContent='✓ ใช้ยอดและวันที่จากสลิปแล้ว · ยังไม่บันทึก · แตะเพื่อดูอีกครั้ง';
   if($('slipSection'))$('slipSection').open=false;
+  $('txForm')?.dispatchEvent(new Event('finance-slip-applied'));
  };
  for(const [input,label,output] of [['slipAmount','ยอดเงิน','slipAmountStatus'],['slipDate','วันที่','slipDateStatus']])$(input).addEventListener('input',()=>fieldStatus(output,label+': '+($(input).value?'แก้ไขแล้ว · ตรวจให้ตรงสลิป':'ยังไม่ได้กรอก')));
 }
