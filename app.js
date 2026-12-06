@@ -3,9 +3,9 @@ import {serializeFinanceBackup,verifyFinanceBackup} from './finance-backup.js?v=
 import {financeSaveFeedback,showFinanceSaveError,createFinanceFetch,bangkokDay,bangkokDate,readAll,budgetSummary,monthlyDue,billDue,recurringBillMonthStatus,lockFinanceForm,createRetrySafeInsert,recordFinanceError,debtPaymentProgress} from './finance-core.js?v=20261023-quality02&payment=10&billfix=24';
 import {fetchFinanceData,createRefreshCoordinator} from './app-data.js?v=20261023-quality02';
 import {createSummaryRenderer} from './summary-highest.js?v=20261023-quality02&period=17';
-import {createDashboardRenderer} from './app-dashboard.js?v=20261023-quality02&budget=21&billfix=24&home=26';
+import {createDashboardRenderer} from './app-dashboard.js?v=20261023-quality02&budget=21&billfix=24&home=26&credit=25';
 import {createTransactionRenderer} from './app-transactions.js?v=20261023-quality02';
-import {createPlanningRenderer,debtLogoBrands,debtLogoOptions,bindDebtLogoPicker} from './app-planning.js?v=20261023-quality02&payments=14&billfix=24';
+import {createPlanningRenderer,debtLogoBrands,debtLogoOptions,bindDebtLogoPicker} from './app-planning.js?v=20261023-quality02&payments=14&billfix=24&credit=25';
 import {findDuplicateCandidates,runDataHealthCheck} from './app-safety.js?v=20261023-quality02';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.4'
 const retrySafeInsert=createRetrySafeInsert();
@@ -1153,6 +1153,16 @@ async function refreshHealthCheck(){
 $('runHealthCheck')?.addEventListener('click',()=>void refreshHealthCheck());
 
 window.openEntity=(type,id=null)=>{if(!user||$('entityForm').querySelector('button[type=submit]').disabled)return;editing={type,id};const f=$('entityFields'),title=$('entityTitle');let x
+ if(type==='creditBalance'){
+  const d=debts.find(v=>v.id===id&&v.is_active!==false&&v.debt_type==='credit_card'&&Number(v.original_amount)>0);
+  if(!d)return;
+  const limit=Number(d.original_amount);
+  editing={type,id,limit,used:Number(d.outstanding_amount)};
+  title.textContent='อัปเดตวงเงินคงเหลือ';
+  f.innerHTML='<div class="field full"><b>'+esc(d.name)+'</b><small>วงเงินทั้งหมด '+money(limit)+' · คงเหลือเดิม '+money(Math.max(0,limit-editing.used))+'</small></div><div class="field full"><label for="creditAvailable">วงเงินคงเหลือล่าสุดจากแอปบัตร</label><input id="creditAvailable" name="available" required type="number" inputmode="decimal" min="0" max="'+limit+'" step="0.01" placeholder="0.00"><small id="creditUsedPreview" aria-live="polite"></small></div><small class="field full muted">ปรับเฉพาะยอดใช้บัตร ไม่มีการบันทึกรายจ่ายหรือการชำระเงิน</small>';
+  const input=f.querySelector('#creditAvailable');
+  input.oninput=()=>{f.querySelector('#creditUsedPreview').textContent=input.validity.valid?'ยอดใช้หลังปรับ '+money((Math.round(limit*100)-Math.round(input.valueAsNumber*100))/100):''};
+ }
  if(type==='category'){x=id?categories.find(v=>v.id===id):null;title.textContent=(id?'แก้ไข':'เพิ่ม')+'หมวดหมู่';f.innerHTML='<div class="field full"><label>ชื่อหมวด</label><input name="name" required value="'+esc(x?.name||'')+'"></div><div class="field"><label>ประเภท</label><select name="type"><option value="expense" '+(x?.type!=='income'?'selected':'')+'>รายจ่าย</option><option value="income" '+(x?.type==='income'?'selected':'')+'>รายรับ</option></select></div><div class="field"><label>ไอคอน Emoji</label><input name="icon" value="'+esc(x?.icon||'🏷️')+'"></div>'}
  if(type==='account'){x=id?accounts.find(v=>v.id===id):null;title.textContent=(id?'แก้ไข':'เพิ่ม')+'บัญชี';f.innerHTML='<div class="field full"><label>ชื่อบัญชี / ชื่อสมุด</label><input name="name" required value="'+esc(x?.name||'')+'"></div><div class="field"><label>ตัวย่อธนาคาร</label><input name="bank_code" maxlength="20" value="'+esc(x?.bank_code||'')+'" placeholder="เช่น KBANK"></div><div class="field"><label>เลขที่บัญชี</label><input name="account_number" inputmode="numeric" value="'+esc(x?.account_number||'')+'" placeholder="กรอกเฉพาะตัวเลข"></div><div class="field"><label>ประเภท</label><select name="account_type">'+['bank','cash','credit_card','e_wallet','other'].map(v=>'<option value="'+v+'" '+(x?.account_type===v?'selected':'')+'>'+v+'</option>').join('')+'</select></div><div class="field"><label>ยอดตั้งต้น</label><input name="opening_balance" type="number" step="0.01" value="'+(x?.opening_balance||0)+'"></div><div class="field full"><label>หมายเหตุ</label><input name="note" value="'+esc(x?.note||'')+'"></div>'}
  if(type==='bill'){x=id?bills.find(v=>v.id===id):null;title.textContent=(id?'แก้ไข':'เพิ่ม')+'บิล';const defaultBillCategory=x?.category_id||categories.find(c=>c.type==='expense'&&c.name==='บิล/สาธารณูปโภค')?.id||'',paymentSource=x?.debt_id?('debt:'+x.debt_id):x?.account_id?('account:'+x.account_id):(uiSettings.defaultAccount?('account:'+uiSettings.defaultAccount):'');f.innerHTML='<div class="field full"><label>ชื่อบิล</label><input name="name" required value="'+esc(x?.name||'')+'"></div><div class="field"><label>จำนวนเงิน</label><input name="amount" type="number" step="0.01" min="0" value="'+(x?.amount||0)+'"></div><div class="field"><label>ครบกำหนดวันที่</label><input name="due_day" type="number" min="1" max="31" value="'+(x?.due_day??'')+'"></div><div class="field full"><label>หมวด</label><select name="category_id">'+categories.filter(c=>c.type==='expense').map(c=>'<option value="'+c.id+'" '+(defaultBillCategory===c.id?'selected':'')+'>'+esc((c.icon||'')+' '+c.name)+'</option>').join('')+'</select></div><div class="field full"><label>ชำระผ่าน</label><select name="payment_source"><option value="">ไม่ระบุ</option><optgroup label="บัญชี / เงินสด">'+accounts.filter(a=>a.is_active!==false).map(a=>'<option value="account:'+a.id+'" '+(paymentSource==='account:'+a.id?'selected':'')+'>🏦 '+esc(a.name)+'</option>').join('')+'</optgroup><optgroup label="บัตรเครดิต / สินเชื่อ">'+debts.filter(d=>d.is_active!==false).map(d=>'<option value="debt:'+d.id+'" '+(paymentSource==='debt:'+d.id?'selected':'')+'>💳 '+esc(d.name)+'</option>').join('')+'</optgroup></select><small class="muted">ถ้าเลือกบัตร ระบบจะเพิ่มยอดค้างชำระบัตรเมื่อกด “จ่ายแล้ว”</small></div>'}
@@ -1162,6 +1172,19 @@ window.openEntity=(type,id=null)=>{if(!user||$('entityForm').querySelector('butt
 $('entityForm').onsubmit=async e=>{
  e.preventDefault();const button=e.currentTarget.querySelector('button[type="submit"]');if(button.disabled)return;
  const form=new FormData(e.currentTarget),fd=Object.fromEntries(form.entries());
+ if(editing.type==='creditBalance'){
+  const {id,limit,used}=editing,available=Number(fd.available);
+  if(!String(fd.available??'').trim()||!Number.isFinite(available)||available<0||available>limit)return;
+  const next=(Math.round(limit*100)-Math.round(available*100))/100;
+  const unlock=lockFinanceForm($('entityForm'),$('entityDialog'));button.disabled=true;
+  try{
+   const {data,error}=await supabase.from('debts').update({outstanding_amount:next}).eq('id',id).eq('user_id',user.id).eq('is_active',true).eq('debt_type','credit_card').eq('original_amount',limit).eq('outstanding_amount',used).select('id').maybeSingle();
+   if(error)throw error;
+   if(!data){alert('ข้อมูลบัตรเปลี่ยนแล้ว กรุณารีเฟรชก่อนปรับยอดอีกครั้ง');return}
+   $('entityDialog').close();await refreshSavedNotice('อัปเดตวงเงินคงเหลือแล้ว');
+  }catch(error){alert(financeSaveFeedback(error).message)}finally{unlock();button.disabled=false}
+  return;
+ }
  const table={category:'categories',account:'accounts',bill:'bills',budget:'budgets',debt:'debts'}[editing.type];
  fd.user_id=user.id;fd.name=fd.name.trim();if(!fd.name)return alert('กรุณากรอกชื่อ');if(editing.type==='account'){fd.bank_code=String(fd.bank_code||'').trim()||null;fd.account_number=String(fd.account_number||'').replace(/\D/g,'')||null;}
  if(editing.type==='budget'){fd.monthly_limit=Number(fd.monthly_limit||0);fd.category_names=form.getAll('category_names')}
