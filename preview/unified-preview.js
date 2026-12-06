@@ -73,11 +73,12 @@ try{
    const rows=()=>{let result=(data[table]||[]).filter(r=>filters.every(fn=>fn(r)));result=[...result].sort((a,b)=>{for(const [key,ascending]of orders){const n=String(a[key]??'').localeCompare(String(b[key]??''));if(n)return ascending?n:-n;}return 0;});return result.slice(0,limit).map(r=>({...r,categories:categories.find(c=>c.id===r.category_id),accounts:data.accounts.find(a=>a.id===r.account_id)}));};
    const q={select(){return q;},order(key,options={}){orders.push([key,options.ascending!==false]);return q;},limit(n){limit=n;return q;},eq(key,value){filters.push(r=>r[key]===value);return q;},neq(key,value){filters.push(r=>r[key]!==value);return q;},not(key){filters.push(r=>r[key]!=null);return q;},
     insert(value){write=value;operation='insert';return q;},update(value){write=value;operation='update';return q;},delete(){operation='delete';return q;},
+    async maybeSingle(){return rows().length?q.single():{data:null,error:null};},
     async single(){data[table]??=[];if(operation==='insert'){if(data[table].some(r=>r.id===write.id))return{error:{code:'23505',message:'duplicate id'}};data[table].push({...write,id:write.id||crypto.randomUUID()});}else if(operation==='update'){for(const row of rows()){Object.assign(data[table].find(r=>r.id===row.id),write);}}if(armReadbackFailure&&operation){readbackFailure=true;armReadbackFailure=false;fault.textContent='ยกเลิกจำลองและโหลดใหม่';}return{data:{id:write?.id||rows()[0]?.id||'sample'},error:null};},
     async range(a,b){return readbackFailure?{data:null,error:{message:'จำลองโหลดข้อมูลกลับไม่สำเร็จ'}}:{data:rows().slice(a,b+1),error:null};},then(resolve,reject){if(operation==='delete')data[table]=(data[table]||[]).filter(r=>!rows().some(x=>x.id===r.id));return Promise.resolve({data:rows(),error:null}).then(resolve,reject);}};return q;
   }};
  window.financeSplashStartedAt=performance.now()-800;
- const original=await (await fetch(new URL(screen==='index'?'app.js?v=20261023-quality02&payments=14&splash=02&summary=02&period=17&stability=22':screen+'.js',root))).text();
+ const original=await (await fetch(new URL(screen==='index'?'app.js?v=20261023-quality02&payments=14&splash=02&summary=02&period=17&stability=22&billfix=24&home=26&credit=25':screen+'.js',root))).text();
  const clientImport=/^import\s*\{\s*createClient\s*\}\s*from .*$/m;
  if(!clientImport.test(original))throw Error('หน้าตัวอย่างต้องอัปเดตให้ตรงกับแอป');
  const source=original.replace(clientImport,'const createClient=()=>window.modernDemoDb;').replace(/from '(\.\/[^']+)'/g,(_,path)=>"from '"+new URL(path,root).href+"'").replace(/import\('(\.\/[^']+)'\)/g,(_,path)=>"import('"+new URL(path,root).href+"')");

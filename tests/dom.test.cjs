@@ -22,6 +22,7 @@ function dbMock(data,options={}){
   let rows=[...(data[table]||[])],write=null,writingUpdate=false;
   const q={select(){return q},order(){return q},limit(n){rows=rows.slice(0,n);return q},eq(k,v){rows=rows.filter(r=>r[k]===v);return q},neq(k,v){rows=rows.filter(r=>r[k]!==v);return q},not(k,op,v){if(op==='is'&&v===null)rows=rows.filter(r=>r[k]!==null&&r[k]!==undefined);return q},
   insert(row){writingUpdate=false;write=row;state.writes.push({table,row});return q},update(row){writingUpdate=true;write=row;state.writes.push({table,row});return q},
+  maybeSingle:async()=>rows.length?q.single():{data:null,error:null},
   single:async()=>{if(state.writeGate)await state.writeGate;if(state.writeError)return {error:state.writeError};if(state.fail)return {error:{message:'offline'}};if(state.failAfterWrite)state.fail=true;if(state.loseResponse){state.loseResponse=false;data[table]=[...(data[table]||[]),{...write,id:write.id||'saved'}];return {error:{message:'response lost'}}}if(state.persistWrites){data[table]??=[];if(writingUpdate){for(const r of rows)Object.assign(r,write);return {data:{id:rows[0]?.id}};}data[table].push({...write});return {data:{id:write.id}};}return {data:{id:'saved'}}},
   range:async(a,b)=>{if(state.readGate)await state.readGate;return state.fail?{error:{message:'offline'}}:{data:rows.slice(a,b+1)}},
   then(resolve,reject){return Promise.resolve(state.fail?{error:{message:'offline'}}:{data:rows}).then(resolve,reject)}
@@ -53,12 +54,18 @@ async function page(html,js,data,expose,storage={},options={}){
  assert.equal(walletPage.el('debtList').querySelector('.wallet-overview').textContent.includes('999,999'),false);
  assert.equal(walletPage.el('debtList').querySelectorAll('h3 img').length,0);
  assert.equal(walletPage.el('debtList').querySelector('[data-brand=kbank] img').getAttribute('src'),'./preview/logos/kbank.png');
+ walletPage.el('debtList').querySelector('[data-edit="creditBalance"]').click();
+ const availableInput=walletPage.el('creditAvailable');availableInput.value='10001';assert.equal(availableInput.validity.valid,false);
+ availableInput.value='9150.12';availableInput.dispatchEvent(new walletPage.w.Event('input'));
+ assert.match(walletPage.el('creditUsedPreview').textContent,/849.88/);
+ await walletPage.el('entityForm').onsubmit({preventDefault(){},currentTarget:walletPage.el('entityForm')});
+ assert.equal(walletData.debts[0].outstanding_amount,849.88);assert.deepEqual(Object.keys(walletPage.state.writes.at(-1).row),['outstanding_amount']);assert.equal(walletData.transactions.length,0);
  walletPage.w.openEntity('debt','logo1');
  let logoChoice=walletPage.el('entityFields').querySelector('[name=logo_key]');assert.equal(logoChoice.value,'');
  logoChoice.value='ttb';logoChoice.dispatchEvent(new walletPage.w.Event('change'));
  assert.ok(walletPage.el('entityFields').querySelector('[data-debt-logo-preview] [data-brand=ttb]'));
  await walletPage.el('entityForm').onsubmit({preventDefault(){},currentTarget:walletPage.el('entityForm')});
- assert.equal(walletPage.state.writes.at(-1).row.logo_key,'ttb');assert.equal(walletPage.state.writes.at(-1).row.outstanding_amount,900);
+ assert.equal(walletPage.state.writes.at(-1).row.logo_key,'ttb');assert.equal(walletPage.state.writes.at(-1).row.outstanding_amount,849.88);
  assert.ok(walletPage.el('debtList').querySelector('[data-brand=ttb]'));
  walletPage.w.openEntity('debt','logo1');logoChoice=walletPage.el('entityFields').querySelector('[name=logo_key]');assert.equal(logoChoice.value,'ttb');
  logoChoice.value='none';logoChoice.dispatchEvent(new walletPage.w.Event('change'));assert.equal(walletPage.el('entityFields').querySelector('[data-debt-logo-preview] img'),null);
