@@ -88,6 +88,24 @@ function setupSummaryFilters(today){
  if(!monthChoicesReady){ms.innerHTML='<option value="all">ทั้งปี</option>'+Array.from({length:12},(_,i)=>{const v=String(i+1).padStart(2,'0'),label=monthNames.format(new Date(2026,i,1));return '<option value="'+v+'">'+label+'</option>'}).join('');monthChoicesReady=true;}
  ms.value=mv;
 }
+function monthComparison(rows,today){
+ const key=today.slice(0,7),months=[0,-1,-2].map(offset=>monthKeyOffset(key,offset));
+ const end=Math.min(Number(today.slice(8)),...months.map(m=>new Date(Number(m.slice(0,4)),Number(m.slice(5)),0).getDate()));
+ const totals=[0,0,0],counts=[0,0,0],diff=new Map();
+ for(const r of rows){
+  const date=String(r.transaction_date),slot=months.indexOf(date.slice(0,7));
+  if(slot<0||Number(date.slice(8))>end||r.type!=='expense'||(r.status||'paid')!=='paid')continue;
+  const cat=excelGroup(r);if(cat==='ชำระบัตร/สินเชื่อ'||String(r.source||'').startsWith('debt_payment:'))continue;
+  const cents=Math.round(Number(r.amount)*100);if(!Number.isFinite(cents))continue;
+  totals[slot]+=cents;counts[slot]++;
+  if(slot<2){diff.set(cat,(diff.get(cat)||0)+(slot?-cents:cents));}
+ }
+ const monthLabel=new Intl.DateTimeFormat('th-TH',{month:'short',timeZone:'UTC'});
+ const figures=months.map((m,i)=>monthLabel.format(new Date(m+'-01T00:00:00Z'))+' '+(counts[i]?money(totals[i]/100):'ไม่มีรายการ')).join(' · ');
+ const change=totals[0]-totals[1],top=[...diff].sort((a,b)=>b[1]-a[1])[0];
+ const delta=counts[0]&&counts[1]?' · เทียบเดือนก่อน: '+(change===0?'เท่าเดิม':(change>0?'เพิ่มขึ้น ':'ลดลง ')+money(Math.abs(change)/100))+(top&&top[1]>0?' · '+top[0]+' เพิ่มมากสุด '+money(top[1]/100):''):'';
+ return 'จ่ายจริงวันที่ 1–'+end+' ของแต่ละเดือน: '+figures+delta+' · ไม่รวมชำระบัตร/สินเชื่อ';
+}
 function renderSummary(){
  const transactions=getTransactions(),today=bangkokDay();
  setupSummaryFilters(today)
@@ -95,6 +113,8 @@ function renderSummary(){
  const config=rangeConfig(today),valid=transactions.filter(x=>x.status!=='cancelled'&&(!paidOnly||((x.status||'paid')==='paid'&&String(x.transaction_date)<=today)))
  const scope=paidOnly?'เฉพาะรับ/จ่ายแล้วถึงวันนี้':'รวมรอดำเนินการและวันที่อนาคต';
  if($('summaryScope'))$('summaryScope').textContent=scope+' · ไม่รวมยกเลิก · รวมยอดชำระบัตร/สินเชื่อ · แตะยอดดูรายการ';
+ const comparison=$('summaryMonthComparison');
+ if(comparison){const visible=config.mode==='days'&&config.monthKey===today.slice(0,7);comparison.hidden=!visible;comparison.textContent=visible?monthComparison(transactions,today):'';}
  const rows=config.mode==='days'
   ?valid.filter(x=>String(x.transaction_date).slice(0,7)===config.monthKey)
   :valid.filter(x=>config.keys.includes(String(x.transaction_date).slice(0,7))&&(!config.from||(String(x.transaction_date)>=config.from&&String(x.transaction_date)<=config.to)))

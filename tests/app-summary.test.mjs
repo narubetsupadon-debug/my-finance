@@ -63,6 +63,15 @@ try{
  $('summaryStatus').value='paid';render();assert.equal($('sumExpense').textContent,'35');assert.equal(charts.at(-1).config.data.datasets[0].data.reduce((a,b)=>a+b,0),35);assert.match($('summaryScope').textContent,/เฉพาะรับ\/จ่ายแล้วถึงวันนี้/);
  $('summaryStatus').value='all';render();assert.equal($('sumExpense').textContent,'205');
  transactions=[{transaction_date:'2026-10-06',type:'expense',amount:0.1,status:'paid',categories:{name:'อาหาร'}},{transaction_date:'2026-10-06',type:'expense',amount:0.2,status:'paid',categories:{name:'อาหาร'}}];render();assert.equal($('sumExpense').textContent,'0.3');assert.equal(charts.at(-1).config.data.datasets[0].data[0],0.3,'Category charts must sum exact satang');
+ transactions=[
+  {transaction_date:'2026-10-02',type:'expense',amount:100,status:'paid',categories:{name:'อาหาร'}},
+  {transaction_date:'2026-09-07',type:'expense',amount:35,status:'paid',categories:{name:'อาหาร'}},
+  {transaction_date:'2026-08-07',type:'expense',amount:45,status:'paid'},
+  {transaction_date:'2026-10-05',type:'expense',amount:888,status:'paid',source:'debt_payment:card'},
+  {transaction_date:'2026-09-08',type:'expense',amount:999,status:'paid'},
+  {transaction_date:'2026-10-02',type:'expense',amount:999,status:'pending'}];
+ render();assert.match($('summaryMonthComparison').textContent,/1–7.*100.*35.*45.*เพิ่มขึ้น 65.*อาหาร เพิ่มมากสุด 65/);
+ render.setRange('3m');assert.equal($('summaryMonthComparison').hidden,true);
 }finally{globalThis.document=previousDocument;}
 console.log('PASS compact summary: totals, ranges, one percentage chart, category remainder, empty state, themes and unchanged pending/future scope');
 

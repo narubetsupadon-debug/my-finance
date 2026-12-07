@@ -157,6 +157,12 @@ async function page(html,js,data,expose,storage={},options={}){
   {id:'due-bill',user_id:'user',name:'due fixture',is_active:true,frequency:'monthly',amount:50,due_day:1}
  ]};
  const menus=await page('index.html','app.js',menuData,'');
+ menus.w.openTx();menus.el('txDate').value=day;menus.el('txAmount').value='35';menus.el('txCategory').value='coffee';menus.el('txDesc').value='ชื่อใหม่';
+ menus.w.document.dispatchEvent(new menus.w.Event('finance:slip-applied'));
+ assert.match(menus.el('slipMatches').textContent,/พบ 1 รายการ.*food paid/s);
+ await menus.el('txForm').onsubmit({preventDefault(){},currentTarget:menus.el('txForm')});
+ assert.equal(menus.state.writes.length,0);assert.equal(menus.el('txDuplicateWarning').classList.contains('hidden'),false);
+ menus.el('txDuplicateContinue').click();await new Promise(r=>setTimeout(r,0));assert.equal(menus.state.writes.length,1);
  menus.el('txFilterAccount').value='acc';menus.el('txFilterStatus').value='paid';menus.el('txFilterStatus').onchange();assert.equal(menus.el('txCount').textContent,'2 รายการ');assert.doesNotMatch(menus.el('txList').textContent,/food pending|food cancelled/);
  menus.el('txFilterAccount').value='__none__';menus.el('txFilterStatus').value='pending';menus.el('txFilterStatus').onchange();assert.equal(menus.el('txCount').textContent,'1 รายการ');assert.match(menus.el('txList').textContent,/food pending/);menus.el('txResetFilters').click();assert.equal(menus.el('txCount').textContent,'4 รายการ');
  menus.el('summaryStatus').value='paid';menus.el('summaryStatus').onchange();assert.match(menus.el('sumExpense').textContent,/85\.00/);menus.el('sumExpense').click();assert.doesNotMatch(menus.el('insightDetailBody').textContent,/food pending|food cancelled/);menus.el('insightDetailDialog').close();
@@ -165,7 +171,7 @@ async function page(html,js,data,expose,storage={},options={}){
  assert.match(menus.el('expenseCats').textContent,/ใช้ใน 3 รายการ/);assert.doesNotMatch(menus.el('accountList').textContent,/0012345678/);assert.match(menus.el('accountList').textContent,/•••• 5678/);
  let prompts=0;menus.w.confirm=()=>{prompts++;return false;};menus.w.openTx();menus.w.requestCloseTx();assert.equal(menus.el('txDialog').open,false);assert.equal(prompts,0);
  menus.w.openTx();menus.el('txAmount').value='45';menus.el('txDesc').value='keep this draft';menus.w.requestCloseTx();assert.equal(menus.el('txDialog').open,true);assert.equal(menus.el('txDesc').value,'keep this draft');assert.equal(prompts,1);
- const escape=new menus.w.Event('cancel',{cancelable:true});menus.el('txDialog').dispatchEvent(escape);assert.equal(escape.defaultPrevented,true);assert.equal(menus.el('txDialog').open,true);menus.w.confirm=()=>true;menus.w.requestCloseTx();assert.equal(menus.el('txDialog').open,false);assert.equal(menus.state.writes.length,0);menus.close();
+ const escape=new menus.w.Event('cancel',{cancelable:true});menus.el('txDialog').dispatchEvent(escape);assert.equal(escape.defaultPrevented,true);assert.equal(menus.el('txDialog').open,true);menus.w.confirm=()=>true;menus.w.requestCloseTx();assert.equal(menus.el('txDialog').open,false);assert.equal(menus.state.writes.length,1);menus.close();
  console.log('PASS menu improvements: combined filters, paid-only drilldown, budget and bill identity, due order, masked accounts, category counts and draft-close cancellation');
  // First login must release the auth controls even when the initial data load fails.
  const firstLogin=await page('index.html','app.js',{categories,accounts,transactions:[]},'loadAll',{}, {signedOut:true,fail:true});

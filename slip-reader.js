@@ -146,6 +146,7 @@ export function bindSlipReader(){
   if(!$('slipAmount').checkValidity()||!$('slipDate').checkValidity()){$('slipAmount').reportValidity();$('slipDate').reportValidity();return;}
   $('txAmount').value=$('slipAmount').value;$('txDate').value=$('slipDate').value;
   for(const id of ['txAmount','txDate'])$(id).dispatchEvent(new Event('input',{bubbles:true}));
+  document.dispatchEvent(new Event('finance:slip-applied'));
   status('เติมยอดและวันที่แล้ว เลือกหมวด/บัญชีเอง แล้วกดบันทึกตามปกติค่ะ');
   if($('slipSectionTitle'))$('slipSectionTitle').textContent='✓ ใช้ยอดและวันที่จากสลิปแล้ว · ยังไม่บันทึก · แตะเพื่อดูอีกครั้ง';
   if($('slipSection'))$('slipSection').open=false;

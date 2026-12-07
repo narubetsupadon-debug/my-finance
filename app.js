@@ -2,7 +2,7 @@ import {createCapacityMonitor} from './app-storage.js?v=20261023-quality02';
 import {serializeFinanceBackup,verifyFinanceBackup} from './finance-backup.js?v=20261023-quality02&backup=20';
 import {financeSaveFeedback,showFinanceSaveError,createFinanceFetch,bangkokDay,bangkokDate,readAll,budgetSummary,monthlyDue,billDue,recurringBillMonthStatus,lockFinanceForm,createRetrySafeInsert,recordFinanceError,debtPaymentProgress} from './finance-core.js?v=20261023-quality02&payment=10&billfix=24';
 import {fetchFinanceData,createRefreshCoordinator} from './app-data.js?v=20261023-quality02';
-import {createSummaryRenderer} from './summary-highest.js?v=20261023-quality02&period=17';
+import {createSummaryRenderer} from './summary-highest.js?v=20261023-quality02&period=17&review=28';
 import {createDashboardRenderer} from './app-dashboard.js?v=20261023-quality02&budget=21&billfix=24&home=26&credit=26';
 import {createTransactionRenderer} from './app-transactions.js?v=20261023-quality02';
 import {createPlanningRenderer,debtLogoBrands,debtLogoOptions,bindDebtLogoPicker} from './app-planning.js?v=20261023-quality02&payments=14&billfix=24&credit=26&daily=27';
@@ -1062,10 +1062,25 @@ function txDirty(){return $('txDialog').open&&txFingerprint()!==txBaseline;}
 window.requestCloseTx=()=>{if($('txForm').querySelector('button[type=submit]').disabled)return;if(!txDirty()||confirm('มีข้อมูลที่ยังไม่ได้บันทึก ต้องการปิดฟอร์มและทิ้งการแก้ไขหรือไม่?'))$('txDialog').close();};
 $('txDialog').addEventListener('cancel',event=>{event.preventDefault();window.requestCloseTx();});
 window.addEventListener('beforeunload',event=>{if(txDirty()){event.preventDefault();event.returnValue='';}});
+let slipApplied=false;
+function slipMatches(row){
+ return transactions.filter(t=>t.id!==editing.id&&t.type===row.type&&t.status!=='cancelled'&&t.transaction_date===row.transaction_date&&Number(t.amount)===Number(row.amount));
+}
+function showSlipMatches(){
+ const box=$('slipMatches');if(!box)return;
+ const matches=slipApplied&&!editing.id&&Number($('txAmount').value)>0&&$('txDate').value?slipMatches({type:$('txType').value,transaction_date:$('txDate').value,amount:$('txAmount').value}):[];
+ box.hidden=!matches.length;box.open=false;
+ if(matches.length){
+  box.querySelector('summary').textContent='พบ '+matches.length+' รายการที่วันที่และยอดตรงกัน · แตะตรวจ';
+  const list=box.querySelector('ul');list.replaceChildren();for(const t of matches){const li=document.createElement('li');li.textContent=[fmtDate(t.transaction_date),money(t.amount),t.description,t.categories?.name].filter(Boolean).join(' · ');list.append(li);}
+ }
+}
+document.addEventListener('finance:slip-applied',()=>{slipApplied=true;duplicateOverride=false;showSlipMatches()});
+for(const id of ['txDate','txAmount','txType'])$(id)?.addEventListener('input',showSlipMatches);
 window.openTx=(id=null)=>{
  if(!user||$('txForm').querySelector('button[type=submit]').disabled)return;
  $('appToast')?.classList.add('hidden');
- duplicateOverride=false;$('txDuplicateWarning')?.classList.add('hidden');
+ slipApplied=false;showSlipMatches();duplicateOverride=false;$('txDuplicateWarning')?.classList.add('hidden');
  suggestedDebtPayment=null;
  editing={type:'tx',id};$('txDebtLink').value='';$('txFavorite').checked=false;$('txError').classList.add('hidden');$('txExtra').open=false;$('txRepeatSection').open=false;
  $('txDialogTitle').textContent=id?'แก้ไขรายการ':'บันทึกรายการ';
@@ -1089,8 +1104,8 @@ $('txForm').onsubmit=async e=>{
   if(originalRow?.category_id===row.category_id&&originalRow.subcategory)allowedSubcategories.push(originalRow.subcategory);
   if(!allowedSubcategories.includes(row.subcategory))row.subcategory=null;
   
- if(!editing.id&&!duplicateOverride){
-  const duplicates=findDuplicateCandidates(row,transactions);
+ if(!editing.id&&!duplicateOverride&&row.status!=='cancelled'){
+  const duplicates=slipApplied?slipMatches(row):findDuplicateCandidates(row,transactions);
   if(duplicates.length){
    const first=duplicates[0],warning=$('txDuplicateWarning');
    $('txDuplicateText').textContent='พบ '+duplicates.length+' รายการใกล้เคียง · '+fmtDate(first.transaction_date)+' · '+money(first.amount)+' · '+first.description;

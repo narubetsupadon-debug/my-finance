@@ -1,10 +1,10 @@
-const CACHE='my-finance-direct-payment-v1.0.27-credit';
+const CACHE='my-finance-direct-payment-v1.0.28-credit';
 const SHELL=['./summary-proportion.css?v=20261023-quality02','./summary-proportion.js?v=20261023-quality02','./summary-highest.js?v=20261023-quality02','./','./index.html','./style.css?v=20261023-quality02','./minimal-dark.css?v=20261023-quality02','./theme.js?v=20261023-quality02','./app.js?v=20261023-quality02','./app-data.js?v=20261023-quality02','./app-summary.js?v=20261023-quality02','./app-dashboard.js?v=20261023-quality02','./app-transactions.js?v=20261023-quality02','./app-planning.js?v=20261023-quality02','./app-safety.js?v=20261023-quality02','./finance-core.js?v=20261023-quality02','./finance-backup.js?v=20261023-quality02','./app-nav.js?v=20261023-quality02','./rent.html','./rent.css?v=20261023-quality02&navfix=03','./rent.js?v=20261023-quality02','./rent-core.js?v=20261023-quality02','./car.html','./car.css?v=20261023-quality02','./car.js?v=20261023-quality02','./salary.html','./salary.js?v=20261023-quality02','./salary-payslip.js?v=20261023-quality02','./summary.html','./manifest.webmanifest','./app-icon.svg','./app-icon.svg?v=20261023-quality02','./app-icon-192.png','./app-icon-512.png','./app-icon-maskable-512.png','./apple-touch-icon.png','./favicon-32.png'];
 SHELL.push('./ui-polish.css?v=20261023-quality02','./dashboard-design.css?v=20261023-quality02','./push-settings.css?v=20261023-quality02');
 SHELL.push('./app-storage.js?v=20261023-quality02');
 SHELL.push('./expense-analysis.js?v=20261023-quality02');
 SHELL.push('./total-details.js?v=20261023-quality02');
-SHELL.push('./slip-reader.js?v=20261023-quality02');
+SHELL.push('./slip-reader.js?v=20261023-quality02&review=28');
 SHELL.push('./summary-pdf.js?v=20261023-quality02','./fonts/Sarabun-Regular.ttf?v=20261023-release101','./vendor/jspdf-4.2.1.umd.min.js?v=20261023-quality02','./vendor/chart-4.4.7.umd.js?v=20261023-quality02');
 SHELL.push('./preview/logos/grab.png','./preview/logos/lazada.ico','./preview/logos/shopee.png','./preview/logos/kbank.png','./preview/logos/ttb.svg','./preview/logos/firstchoice.svg');
 SHELL.push('./mobile-compact.css?v=20261023-quality02');
@@ -22,12 +22,12 @@ SHELL.push('./summary-layout.css?v=20261023-quality02&summary=05','./summary-lay
 SHELL.push('./page-spacing.css?v=20261023-quality02&spacing=05');
 SHELL.push('./theme.js?v=20261023-quality02&status=02');
 SHELL.push('./refined-ui.css?v=20261023-quality02&refined=01','./app-nav.js?v=20261023-quality02&menus=08&refined=01');
-SHELL.push('./app.js?v=20261023-quality02&payments=14&splash=02&summary=02&period=17','./summary-highest.js?v=20261023-quality02&period=17','./app-summary.js?v=20261023-quality02&period=17','./summary-layout.js?v=20261023-quality02&summary=02&period=17','./summary-periods.css?v=20261023-quality02&period=17');
+SHELL.push('./app.js?v=20261023-quality02&payments=14&splash=02&summary=02&period=17','./summary-highest.js?v=20261023-quality02&period=17&review=28','./app-summary.js?v=20261023-quality02&period=17&review=28','./summary-layout.js?v=20261023-quality02&summary=02&period=17','./summary-periods.css?v=20261023-quality02&period=17');
 SHELL.push('./navigation-modern.css?v=20261023-quality02&menus=22','./app-nav.js?v=20261023-quality02&menus=22');
 SHELL.push('./app.js?v=20261023-quality02&payments=14&splash=02&summary=02&period=17&stability=22','./finance-backup.js?v=20261023-quality02&backup=20');
 
 // Release QA: precache the exact updated finance assets and prevent stale offline modules.
-SHELL.push('./app.js?v=20261023-quality02&payments=14&splash=02&summary=02&period=17&stability=22&billfix=24&home=26&credit=26&daily=27',
+SHELL.push('./app.js?v=20261023-quality02&payments=14&splash=02&summary=02&period=17&stability=22&billfix=24&home=26&credit=26&daily=27&review=28',
  './finance-core.js?v=20261023-quality02&payment=10&billfix=24',
  './app-planning.js?v=20261023-quality02&payments=14&billfix=24&credit=26&daily=27',
  './app-dashboard.js?v=20261023-quality02&budget=21&billfix=24&home=26&credit=26',

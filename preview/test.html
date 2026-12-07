@@ -43,7 +43,7 @@
 <meta name="apple-mobile-web-app-title" content="My Finance">
 <title>My Finance</title>
 <link rel="preconnect" href="https://esm.sh" crossorigin>
-<link rel="modulepreload" href="../app.js?v=20261023-quality02&payments=14&splash=02&summary=02&period=17&stability=22&billfix=24&home=26&credit=26&daily=27">
+<link rel="modulepreload" href="../app.js?v=20261023-quality02&payments=14&splash=02&summary=02&period=17&stability=22&billfix=24&home=26&credit=26&daily=27&review=28">
 <link rel="preload" as="script" href="../vendor/chart-4.4.7.umd.js?v=20261023-quality02">
 <link rel="stylesheet" href="../style.css?v=20261023-quality02">
 <script src="../theme.js?v=20261023-quality02"></script>
@@ -288,7 +288,7 @@
 
         <div class="summary-export-toolbar"><label class="summary-status-control" for="summaryStatus">ยอดที่แสดง<select id="summaryStatus"><option value="all">รวมรายการรอดำเนินการ</option><option value="paid">เฉพาะรับ/จ่ายแล้วถึงวันนี้</option></select></label><button id="exportSummaryPdf" type="button" class="btn soft">↓ ดาวน์โหลด PDF</button></div>
         <p id="summaryPdfStatus" class="muted summary-pdf-status" role="status" aria-live="polite"></p>
-        <p id="summaryScope" class="muted total-scope"></p><div class="summary-kpi-grid">
+        <p id="summaryMonthComparison" class="muted money" hidden></p><p id="summaryScope" class="muted total-scope"></p><div class="summary-kpi-grid">
           <div class="card summary-kpi income-kpi"><div class="summary-kpi-icon">↙</div><div><div class="label">รายรับ</div><button type="button" id="sumIncome" class="value income money total-link" aria-label="ดูรายการประกอบยอด">฿0</button><small id="sumIncomeHint">ช่วงที่เลือก</small></div></div>
           <div class="card summary-kpi expense-kpi"><div class="summary-kpi-icon">↗</div><div><div class="label">รายจ่าย</div><button type="button" id="sumExpense" class="value expense money total-link" aria-label="ดูรายการประกอบยอด">฿0</button><small id="sumExpenseHint">ช่วงที่เลือก</small></div></div>
           <div class="card summary-kpi balance-kpi"><div class="summary-kpi-icon">◎</div><div><div class="label">เงินเหลือสุทธิ</div><button type="button" id="sumBalance" class="value balance money total-link" aria-label="ดูรายการประกอบยอด">฿0</button><small id="sumBalanceHint">รายรับ − รายจ่าย</small></div></div>
@@ -494,7 +494,7 @@
     <div class="slip-field-status" aria-live="polite"><span id="slipAmountStatus">ยอดเงิน: ยังไม่ได้อ่าน</span><span id="slipDateStatus">วันที่: ยังไม่ได้อ่าน</span></div>
     <div id="slipReview" hidden><div class="fields"><div class="field"><label for="slipAmount">ตรวจยอดเงิน</label><input id="slipAmount" type="number" min="0.01" max="999999999" step="0.01" inputmode="decimal"></div><div class="field"><label for="slipDate">ตรวจวันที่</label><input id="slipDate" type="date"></div></div><p class="muted">ตรวจให้ตรงสลิป ไม่ได้ตรวจว่าสลิปแท้ และยังไม่บันทึกรายการ</p><details><summary>ดูข้อความที่อ่านได้ (เพื่อเช็กวันที่)</summary><pre id="slipReadText" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:160px;overflow:auto;font-size:14px"></pre></details><button id="slipApply" type="button" class="btn ghost">ใช้ยอดและวันที่นี้</button></div>
   </details>
-  <div class="capture-amount field"><label for="txAmount">จำนวนเงิน</label><div class="amount-entry"><span aria-hidden="true">฿</span><input id="txAmount" inputmode="decimal" type="number" min="0.01" step="0.01" required placeholder="0.00" autocomplete="off" enterkeyhint="next"></div></div>
+  <details id="slipMatches" hidden><summary></summary><ul></ul></details><div class="capture-amount field"><label for="txAmount">จำนวนเงิน</label><div class="amount-entry"><span aria-hidden="true">฿</span><input id="txAmount" inputmode="decimal" type="number" min="0.01" step="0.01" required placeholder="0.00" autocomplete="off" enterkeyhint="next"></div></div>
   <details id="txRepeatSection" class="capture-repeat"><summary>↻ ใช้รายการโปรด / รายการเดิม</summary><div id="txRepeatList" class="repeat-list"></div></details>
   <div class="fields capture-fields">
     <div class="field full"><label for="txDesc">รายการ / บันทึก</label><input id="txDesc" required placeholder="เช่น ข้าวกลางวัน กาแฟ หรือของเข้าบ้าน" maxlength="250" enterkeyhint="next"></div>
@@ -525,8 +525,8 @@
 
 <script src="../vendor/chart-4.4.7.umd.js?v=20261023-quality02"></script>
 <div id="appToast" class="app-toast hidden" role="status" aria-live="polite"></div>
-<script type="module" src="../slip-reader.js?v=20261023-quality02"></script>
-<script type="module" src="../app.js?v=20261023-quality02&payments=14&splash=02&summary=02&period=17&stability=22&billfix=24&home=26&credit=26&daily=27"></script>
+<script type="module" src="../slip-reader.js?v=20261023-quality02&review=28"></script>
+<script type="module" src="../app.js?v=20261023-quality02&payments=14&splash=02&summary=02&period=17&stability=22&billfix=24&home=26&credit=26&daily=27&review=28"></script>
 <script type="module" src="../app-nav.js?v=20261023-quality02&menus=08"></script><script type="module" src="./nav-scroll.js?v=20261023-scroll01"></script><script src="./reference-layout.js?v=20261103-refv6" defer></script></body>
 </html>
 
