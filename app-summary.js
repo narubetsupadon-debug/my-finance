@@ -1,6 +1,5 @@
 import {sumTransactionAmounts} from './finance-core.js?v=20261023-quality02';
 import {createTotalDetails,bindTotal} from './total-details.js?v=20261023-quality02';
-import {analyzeExpenses} from './expense-analysis.js?v=20261023-quality02&review=28';
 // Current-month charts end at today; retain any explicitly recorded later date.
 export function summaryTimelineKeys(config,today,rows=[]){
  if(config.mode!=='days')return config.keys;
@@ -89,6 +88,24 @@ function setupSummaryFilters(today){
  if(!monthChoicesReady){ms.innerHTML='<option value="all">ทั้งปี</option>'+Array.from({length:12},(_,i)=>{const v=String(i+1).padStart(2,'0'),label=monthNames.format(new Date(2026,i,1));return '<option value="'+v+'">'+label+'</option>'}).join('');monthChoicesReady=true;}
  ms.value=mv;
 }
+function monthComparison(rows,today,key){
+ const months=[0,-1,-2].map(offset=>monthKeyOffset(key,offset));
+ const end=Math.min(key===today.slice(0,7)?Number(today.slice(8)):31,...months.map(m=>new Date(Number(m.slice(0,4)),Number(m.slice(5)),0).getDate()));
+ const totals=[0,0,0],counts=[0,0,0],diff=new Map();
+ for(const r of rows){
+  const date=String(r.transaction_date),slot=months.indexOf(date.slice(0,7));
+  if(slot<0||Number(date.slice(8))>end||r.type!=='expense'||(r.status||'paid')!=='paid')continue;
+  const cat=excelGroup(r);if(cat==='ชำระบัตร/สินเชื่อ'||String(r.source||'').startsWith('debt_payment:'))continue;
+  const cents=Math.round(Number(r.amount)*100);if(!Number.isFinite(cents))continue;
+  totals[slot]+=cents;counts[slot]++;
+  if(slot<2){diff.set(cat,(diff.get(cat)||0)+(slot?-cents:cents));}
+ }
+ const monthLabel=new Intl.DateTimeFormat('th-TH',{month:'short',timeZone:'UTC'});
+ const figures=months.map((m,i)=>monthLabel.format(new Date(m+'-01T00:00:00Z'))+' '+(counts[i]?money(totals[i]/100):'ไม่มีรายการ')).join(' · ');
+ const change=totals[0]-totals[1],top=[...diff].sort((a,b)=>b[1]-a[1])[0];
+ const delta=counts[0]&&counts[1]?' · เทียบเดือนก่อน: '+(change===0?'เท่าเดิม':(change>0?'เพิ่มขึ้น ':'ลดลง ')+money(Math.abs(change)/100))+(top&&top[1]>0?' · '+top[0]+' เพิ่มมากสุด '+money(top[1]/100):''):'';
+ return {end,figures,delta:delta.replace(/^ · /,'')};
+}
 function renderSummary(){
  const transactions=getTransactions(),today=bangkokDay();
  setupSummaryFilters(today)
@@ -107,14 +124,12 @@ function renderSummary(){
  $('summaryPeriodText').textContent='กำลังดู '+config.label
  const compare=$('summarySamePeriod');
  if(compare){
-  const c=analyzeExpenses({transactions,config,today,groupBy:excelGroup}).comparison;
-  compare.hidden=c.state==='select_month'||c.state==='future';
+  compare.hidden=config.mode!=='days'||config.monthKey>today.slice(0,7);
   if(!compare.hidden){
-   const period='วันที่ 1–'+c.cutoff+' · '+c.month+' เทียบ '+c.previousMonth;
-   const current=c.currentRows.length?money(c.currentCents/100):'ไม่มีรายการ',previous=c.previousRows.length?money(c.previousCents/100):'ไม่มีรายการ';
-   const delta=c.state!=='ready'?'ข้อมูลยังไม่พอเปรียบเทียบ':c.deltaCents===0?'เท่าเดิม':(c.deltaCents>0?'เพิ่ม ':'ลด ')+money(Math.abs(c.deltaCents)/100)+(c.percent===null?'':' ('+Math.abs(c.percent).toFixed(1)+'%)');
-   $('summarySamePeriodDates').textContent=period;$('summarySamePeriodValues').textContent=current+' / '+previous;$('summarySamePeriodDelta').textContent=delta;
-   $('summarySamePeriodDelta').className=c.state==='ready'?(c.deltaCents>0?'expense':c.deltaCents<0?'income':'muted'):'muted';
+   const {end,figures,delta}=monthComparison(transactions,today,config.monthKey);
+   $('summarySamePeriodDates').textContent='วันที่ 1–'+end+' ของแต่ละเดือน';
+   $('summarySamePeriodValues').textContent=figures;
+   $('summarySamePeriodDelta').textContent=delta;
   }
  }
  $('sumIncomeHint').textContent=config.label;$('sumExpenseHint').textContent=config.label

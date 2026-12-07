@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="My Finance">
 <title>My Finance</title>
 <link rel="preconnect" href="https://esm.sh" crossorigin>
-<link rel="modulepreload" href="./app.js?v=20261023-quality02&payments=14&splash=02&summary=02&period=17&stability=22&billfix=24&home=26&credit=26&daily=27&review=28">
+<link rel="modulepreload" href="./app.js?v=20261023-quality02&payments=14&splash=02&summary=02&period=17&stability=22&billfix=24&home=26&credit=26&daily=27&review=29">
 <link rel="preload" as="script" href="./vendor/chart-4.4.7.umd.js?v=20261023-quality02">
 <link rel="stylesheet" href="./style.css?v=20261023-quality02">
 <link id="darkThemeStylesheet" rel="stylesheet" href="./minimal-dark.css?v=20261023-quality02" media="(prefers-color-scheme: dark)">
@@ -261,7 +261,7 @@
           <div class="card summary-kpi balance-kpi"><div class="summary-kpi-icon">◎</div><div><div class="label">เงินเหลือสุทธิ</div><button type="button" id="sumBalance" class="value balance money total-link" aria-label="ดูรายการประกอบยอด">฿0</button><small id="sumBalanceHint">รายรับ − รายจ่าย</small></div></div>
         </div>
 
-        <div id="summarySamePeriod" class="card section" hidden aria-live="polite"><b>เทียบรายจ่ายช่วงเดียวกันของเดือนก่อน</b><p id="summarySamePeriodDates" class="muted"></p><p id="summarySamePeriodValues" class="money"></p><strong id="summarySamePeriodDelta"></strong><p class="muted">เฉพาะรายจ่ายที่จ่ายแล้ว · ไม่รวมชำระบัตร/สินเชื่อ · ไม่รวมรายการอนาคต</p></div>
+        <div id="summarySamePeriod" class="card section" hidden aria-live="polite"><b>เทียบรายจ่าย 3 เดือนถึงวันเดียวกัน</b><p id="summarySamePeriodDates" class="muted"></p><p id="summarySamePeriodValues" class="money"></p><strong id="summarySamePeriodDelta" class="money"></strong><p class="muted">เฉพาะรายจ่ายที่จ่ายแล้ว · ไม่รวมชำระบัตร/สินเชื่อ · ไม่รวมรายการอนาคต</p></div>
         <details class="card section summary-details"><summary><span><b>ดูยอดแยก</b><small>ค่าห้อง รถ บิล และชำระสินเชื่อ</small></span><span aria-hidden="true">⌄</span></summary><div class="summary-detail-body">
         <div class="summary-breakdown-grid section">
           <div class="card summary-mini"><span>💳</span><div><div class="label">บัตร/สินเชื่อ</div><button type="button" id="sumDebtPay" class="value expense money total-link" aria-label="ดูรายการประกอบยอด">฿0</button></div></div>
@@ -289,8 +289,8 @@
 
         <section class="card settings-card section" aria-labelledby="appVersionTitle">
           <div class="settings-title"><span aria-hidden="true">ⓘ</span><div><h3 id="appVersionTitle">เกี่ยวกับ My Finance</h3><p>เวอร์ชันของแอปที่กำลังเปิดอยู่</p></div></div>
-          <div class="setting-row"><div><b>เวอร์ชันแอป</b><small>อัปเดต <time id="appReleaseDate" datetime="2026-12-06">6 ธันวาคม 2569</time></small></div><strong id="appVersion" class="pill" aria-label="เวอร์ชัน 1.0.28">1.0.28</strong></div>
-          <details class="section"><summary>มีอะไรใหม่ในรุ่นนี้</summary><p>เตือนเมื่อยอดและวันที่จากสลิปตรงกับรายการเดิม และเพิ่มสรุปเปรียบเทียบรายจ่ายช่วงวันที่เท่ากันของเดือนก่อน</p></details>
+          <div class="setting-row"><div><b>เวอร์ชันแอป</b><small>อัปเดต <time id="appReleaseDate" datetime="2026-12-07">7 ธันวาคม 2569</time></small></div><strong id="appVersion" class="pill" aria-label="เวอร์ชัน 1.0.29">1.0.29</strong></div>
+          <details class="section"><summary>มีอะไรใหม่ในรุ่นนี้</summary><p>เทียบรายจ่ายจริง 3 เดือนถึงวันเดียวกัน โดยแยกยอดชำระบัตรและสินเชื่อ</p></details>
         </section>
 
         <details class="card settings-guide section" id="appUsageGuide">
@@ -494,8 +494,8 @@
 
 <script src="./vendor/chart-4.4.7.umd.js?v=20261023-quality02"></script>
 <div id="appToast" class="app-toast hidden" role="status" aria-live="polite"></div>
-<script type="module" src="./slip-reader.js?v=20261023-quality02&review=28"></script>
-<script type="module" src="./app.js?v=20261023-quality02&payments=14&splash=02&summary=02&period=17&stability=22&billfix=24&home=26&credit=26&daily=27&review=28"></script>
+<script type="module" src="./slip-reader.js?v=20261023-quality02&review=29"></script>
+<script type="module" src="./app.js?v=20261023-quality02&payments=14&splash=02&summary=02&period=17&stability=22&billfix=24&home=26&credit=26&daily=27&review=29"></script>
 <script type="module" src="./app-nav.js?v=20261023-quality02&menus=22"></script></body>
 </html>
 

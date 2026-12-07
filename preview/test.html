@@ -43,7 +43,7 @@
 <meta name="apple-mobile-web-app-title" content="My Finance">
 <title>My Finance</title>
 <link rel="preconnect" href="https://esm.sh" crossorigin>
-<link rel="modulepreload" href="../app.js?v=20261023-quality02&payments=14&splash=02&summary=02&period=17&stability=22&billfix=24&home=26&credit=26&daily=27">
+<link rel="modulepreload" href="../app.js?v=20261023-quality02&payments=14&splash=02&summary=02&period=17&stability=22&billfix=24&home=26&credit=26&daily=27&review=29">
 <link rel="preload" as="script" href="../vendor/chart-4.4.7.umd.js?v=20261023-quality02">
 <link rel="stylesheet" href="../style.css?v=20261023-quality02">
 <script src="../theme.js?v=20261023-quality02"></script>
@@ -288,6 +288,7 @@
 
         <div class="summary-export-toolbar"><label class="summary-status-control" for="summaryStatus">ยอดที่แสดง<select id="summaryStatus"><option value="all">รวมรายการรอดำเนินการ</option><option value="paid">เฉพาะรับ/จ่ายแล้วถึงวันนี้</option></select></label><button id="exportSummaryPdf" type="button" class="btn soft">↓ ดาวน์โหลด PDF</button></div>
         <p id="summaryPdfStatus" class="muted summary-pdf-status" role="status" aria-live="polite"></p>
+        <div id="summarySamePeriod" class="card section" hidden aria-live="polite"><b>เทียบรายจ่าย 3 เดือนถึงวันเดียวกัน</b><p id="summarySamePeriodDates" class="muted"></p><p id="summarySamePeriodValues" class="money"></p><strong id="summarySamePeriodDelta" class="money"></strong><p class="muted">เฉพาะรายจ่ายที่จ่ายแล้ว · ไม่รวมชำระบัตร/สินเชื่อ · ไม่รวมรายการอนาคต</p></div>
         <p id="summaryScope" class="muted total-scope"></p><div class="summary-kpi-grid">
           <div class="card summary-kpi income-kpi"><div class="summary-kpi-icon">↙</div><div><div class="label">รายรับ</div><button type="button" id="sumIncome" class="value income money total-link" aria-label="ดูรายการประกอบยอด">฿0</button><small id="sumIncomeHint">ช่วงที่เลือก</small></div></div>
           <div class="card summary-kpi expense-kpi"><div class="summary-kpi-icon">↗</div><div><div class="label">รายจ่าย</div><button type="button" id="sumExpense" class="value expense money total-link" aria-label="ดูรายการประกอบยอด">฿0</button><small id="sumExpenseHint">ช่วงที่เลือก</small></div></div>
@@ -505,6 +506,7 @@
     <div class="field full date-field"><label for="txDate">วันที่</label><input id="txDate" type="date" required></div>
   </div>
   <details id="txExtra" class="capture-extra"><summary>เพิ่มหมายเหตุ / เก็บเป็นรายการโปรด</summary><div class="field"><label for="txNote">หมายเหตุ</label><textarea id="txNote" placeholder="รายละเอียดเพิ่มเติม ถ้ามี" maxlength="2000"></textarea></div><label class="repeat-favorite"><input id="txFavorite" type="checkbox"><span>★ เก็บเป็นรายการโปรด <small>จำชื่อ หมวด และบัญชีไว้ในเครื่องนี้</small></span></label></details>
+  <p id="slipDuplicateNotice" class="duplicate-warning hidden" role="status"></p>
   <div id="txDuplicateWarning" class="duplicate-warning hidden" role="status">
     <div><b>⚠️ อาจเป็นรายการซ้ำ</b><p id="txDuplicateText"></p></div>
     <button id="txDuplicateContinue" type="button" class="btn small soft">บันทึกต่อ</button>
@@ -525,8 +527,8 @@
 
 <script src="../vendor/chart-4.4.7.umd.js?v=20261023-quality02"></script>
 <div id="appToast" class="app-toast hidden" role="status" aria-live="polite"></div>
-<script type="module" src="../slip-reader.js?v=20261023-quality02"></script>
-<script type="module" src="../app.js?v=20261023-quality02&payments=14&splash=02&summary=02&period=17&stability=22&billfix=24&home=26&credit=26&daily=27"></script>
+<script type="module" src="../slip-reader.js?v=20261023-quality02&review=29"></script>
+<script type="module" src="../app.js?v=20261023-quality02&payments=14&splash=02&summary=02&period=17&stability=22&billfix=24&home=26&credit=26&daily=27&review=29"></script>
 <script type="module" src="../app-nav.js?v=20261023-quality02&menus=08"></script><script type="module" src="./nav-scroll.js?v=20261023-scroll01"></script><script src="./reference-layout.js?v=20261103-refv6" defer></script></body>
 </html>
 
