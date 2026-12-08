@@ -4,7 +4,7 @@ import {recurringBillMonthStatus} from './finance-core.js?v=20261023-quality02&p
 import {createTotalDetails,bindTotal} from './total-details.js?v=20261023-quality02';
 // Dashboard/Home renderer. Keeps Home calculations and insight UI out of app.js.
 export function createDashboardRenderer({
- $,money,fmtDate,esc,bangkokDate,bangkokDay,billDue,nextDueDate,
+ $,money,fmtDate,esc,bangkokDate,bangkokDay,billDue,nextDueDate,getGiftDay=bangkokDay,
  getTransactions,getBudgets=()=>[],getBills,getDebts,getBillWriteState=()=>null,getUiSettings,budgetTotals,orderedQuickItems,
  showPage,renderTxList,refreshDailyGreeting
 }){
@@ -13,6 +13,16 @@ function renderDashboard(){
  const transactions=getTransactions(),bills=getBills(),debts=getDebts(),uiSettings=getUiSettings();
  refreshDailyGreeting();
  const now=bangkokDate(),today=bangkokDay(),y=now.getFullYear(),m=now.getMonth()
+ const gift=$('christmasGift'),giftDay=getGiftDay();
+ if(gift){
+  gift.hidden=!['12-24','12-25'].includes(giftDay.slice(5));
+  if(gift.hidden){gift.open=false;$('christmasGiftCount').textContent='';}
+  else{
+   const year=giftDay.slice(0,4);
+   const count=transactions.filter(t=>t.status!=='cancelled'&&t.transaction_date?.startsWith(year+'-')&&t.transaction_date<=giftDay).length;
+   $('christmasGiftCount').textContent='ปีนี้มิวบันทึกไว้แล้ว '+count.toLocaleString('th-TH')+' รายการ';
+  }
+ }
  const monthKey=today.slice(0,7);
  const monthly=transactions.filter(x=>String(x.transaction_date).slice(0,7)===monthKey&&x.status!=='cancelled')
  const prevDate=new Date(y,m-1,1),py=prevDate.getFullYear(),pm=prevDate.getMonth()
