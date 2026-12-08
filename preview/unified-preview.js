@@ -78,10 +78,13 @@ try{
     async range(a,b){return readbackFailure?{data:null,error:{message:'จำลองโหลดข้อมูลกลับไม่สำเร็จ'}}:{data:rows().slice(a,b+1),error:null};},then(resolve,reject){if(operation==='delete')data[table]=(data[table]||[]).filter(r=>!rows().some(x=>x.id===r.id));return Promise.resolve({data:rows(),error:null}).then(resolve,reject);}};return q;
   }};
  window.financeSplashStartedAt=performance.now()-800;
- const original=await (await fetch(new URL(screen==='index'?'app.js?v=20261023-quality02&payments=14&splash=02&summary=02&period=17&stability=22&billfix=24&home=26&credit=26&daily=27&review=29':screen+'.js',root))).text();
+ const original=await (await fetch(new URL(screen==='index'?'app.js?v=20261023-quality02&payments=14&splash=02&summary=02&period=17&stability=22&billfix=24&home=26&credit=26&daily=27&review=29&gift=30':screen+'.js',root))).text();
  const clientImport=/^import\s*\{\s*createClient\s*\}\s*from .*$/m;
  if(!clientImport.test(original))throw Error('หน้าตัวอย่างต้องอัปเดตให้ตรงกับแอป');
- const source=original.replace(clientImport,'const createClient=()=>window.modernDemoDb;').replace(/from '(\.\/[^']+)'/g,(_,path)=>"from '"+new URL(path,root).href+"'").replace(/import\('(\.\/[^']+)'\)/g,(_,path)=>"import('"+new URL(path,root).href+"')");
+ const giftSample=screen==='index'&&params.get('gift')==='christmas';
+ if(giftSample)label.textContent='TEST · กล่องคริสต์มาส · จำลองวันที่ 24 ธ.ค. · ข้อมูลตัวอย่าง';
+ const previewApp=giftSample?original.replace('createDashboardRenderer({','createDashboardRenderer({getGiftDay:()=>'+JSON.stringify(today.slice(0,4)+'-12-24')+','):original;
+ const source=previewApp.replace(clientImport,'const createClient=()=>window.modernDemoDb;').replace(/from '(\.\/[^']+)'/g,(_,path)=>"from '"+new URL(path,root).href+"'").replace(/import\('(\.\/[^']+)'\)/g,(_,path)=>"import('"+new URL(path,root).href+"')");
  const script=document.createElement('script'),blob=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));script.type='module';script.src=blob;document.body.append(script);
  await new Promise((resolve,reject)=>{script.onload=resolve;script.onerror=reject;});URL.revokeObjectURL(blob);
  const navText=await(await fetch(new URL('app-nav.js?v=20261023-quality02&menus=22',root))).text();

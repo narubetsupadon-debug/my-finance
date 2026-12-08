@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {bangkokDay} from '../finance-core.js';
 import {createDashboardRenderer} from '../app-dashboard.js';
 
 function fakeEl(){
@@ -19,7 +20,8 @@ globalThis.document={
   createElement(){return fakeEl()}
 };
 
-const dueDebts=[];
+const dueDebts=[],transactions=[];
+let giftDay='2026-12-23';
 let budget={daily:0,limit:0,spent:0,remain:0};
 const renderDashboard=createDashboardRenderer({
   $,
@@ -30,7 +32,8 @@ const renderDashboard=createDashboardRenderer({
   bangkokDay:()=>'2026-10-05',
   billDue:()=>new Date(2026,9,10),
   nextDueDate:()=>new Date(2026,9,15),
-  getTransactions:()=>[],
+  getTransactions:()=>transactions,
+  getGiftDay:()=>giftDay,
   getBills:()=>[],
   getDebts:()=>dueDebts,
   getUiSettings:()=>({dueReminder:true,budgetReminder:true,quickHidden:[]}),
@@ -59,3 +62,16 @@ budget={daily:0,limit:4000,spent:4500,remain:0};renderDashboard();
 assert.equal(elements.get('budgetRingPct').textContent,'100%');
 assert.match(elements.get('homeBudgetStatus').textContent,/เกินงบ/);
 console.log('PASS dashboard ring: unset budget, half used, over budget and remaining amount');
+
+transactions.push(
+ {transaction_date:'2026-01-02',status:'paid',type:'income',amount:100},
+ {transaction_date:'2026-12-24',status:'paid',type:'expense',amount:10},
+ {transaction_date:'2026-12-24',status:'cancelled',type:'expense',amount:10},
+ {transaction_date:'2026-12-26',status:'pending',type:'expense',amount:10},
+ {transaction_date:'2025-12-24',status:'paid',type:'expense',amount:10});
+const gift=$('christmasGift');
+giftDay=bangkokDay(new Date('2026-12-23T16:59:59Z'));renderDashboard();assert.equal(gift.hidden,true);
+giftDay=bangkokDay(new Date('2026-12-23T17:00:00Z'));renderDashboard();assert.equal(gift.hidden,false);
+assert.equal(gift.open,false);assert.match($('christmasGiftCount').textContent,/2 รายการ/);
+gift.open=true;giftDay='2026-12-25';renderDashboard();assert.equal(gift.hidden,false);assert.equal(gift.open,true);
+giftDay=bangkokDay(new Date('2026-12-25T17:00:00Z'));renderDashboard();assert.equal(gift.hidden,true);assert.equal(gift.open,false);
