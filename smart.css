@@ -1,0 +1,16 @@
+#smart{padding:16px;min-width:0;overflow-wrap:anywhere;font-size:14px;line-height:1.55}
+#smart p{font-size:13px;opacity:.8;margin:5px 0 10px}
+#smart details{border-top:1px solid #8999ad40;padding:0;overflow:auto}
+#smart summary{cursor:pointer;font-weight:600;padding:12px 0;display:list-item}
+#smart .sf-line{display:flex;justify-content:space-between;gap:8px;margin:6px 0}
+#smart strong{font-variant-numeric:tabular-nums;text-align:right}
+#smart label,#smart output{display:block;margin:12px 0}
+#smart input[type=number]{display:block;width:100%;font-size:16px;box-sizing:border-box}
+#smart input[type=checkbox]{width:20px;height:20px;vertical-align:middle;accent-color:#087c72}
+#smart button{width:auto;min-width:44px;min-height:44px;background:#eef4fb;color:#224063;margin:2px;border-radius:12px;border:none}
+#smart button[aria-pressed=true]{background:#12675e;color:white}
+#smart table{width:100%;font-size:12px;font-variant-numeric:tabular-nums;border-collapse:collapse}
+#smart th,#smart td{text-align:right;padding:6px 3px;white-space:nowrap}
+#smart th:first-child{text-align:left}
+#smart output{padding:12px;border-radius:12px;background:#128e801c;font-weight:700}
+.privacy-mode #sf-plan{display:none}

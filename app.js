@@ -1,3 +1,4 @@
+import {smart,resetSmart,similar} from './smart.js?v=110';
 import {createCapacityMonitor} from './app-storage.js?v=20261023-quality02';
 import {serializeFinanceBackup,verifyFinanceBackup} from './finance-backup.js?v=20261023-quality02&backup=20';
 import {financeSaveFeedback,showFinanceSaveError,createFinanceFetch,bangkokDay,bangkokDate,readAll,budgetSummary,monthlyDue,billDue,recurringBillMonthStatus,lockFinanceForm,createRetrySafeInsert,recordFinanceError,debtPaymentProgress} from './finance-core.js?v=20261023-quality02&payment=10&billfix=24';
@@ -199,7 +200,7 @@ function moveQuick(label,delta){
  const order=orderedQuickItems().map(x=>x.label),i=order.indexOf(label),j=i+delta;
  if(i<0||j<0||j>=order.length)return;
  [order[i],order[j]]=[order[j],order[i]];
- writeUiSettings({quickOrder:order});renderSettings();renderDashboard();
+ writeUiSettings({quickOrder:order});renderSettings();renderDashboard();refreshSmart();
 }
 applyUiSettings();
 
@@ -220,7 +221,7 @@ async function requestLogout(button){
 }
 $('logout').onclick=()=>requestLogout($('logout'));
 $('settingsLogout')?.addEventListener('click',()=>void requestLogout($('settingsLogout')));
-function clearSessionUI(){
+function clearSessionUI(){resetSmart();
  transactionRenderer.dispose();
  billWriteStates.clear();
  clearSummaryPdf();
@@ -300,7 +301,8 @@ function flushRealtimeAfterEdit(){refreshCoordinator.flush()}
 $('txDialog')?.addEventListener('close',flushRealtimeAfterEdit);
 $('entityDialog')?.addEventListener('close',flushRealtimeAfterEdit);
 $('retryData').onclick=()=>loadAll();
-function renderAll(){fillTxSelectors();renderDashboard();renderTransactions();renderCategories();renderAccounts();renderBills();renderDebts();renderBudget();renderSummary();renderSettings();applyUiSettings();void refreshPushStatus()}
+function refreshSmart(){if(user)void smart({transactions,bills,debts,budgets,today:bangkokDay(),user,supabase,money,esc,fmtDate,recurringBillMonthStatus,debtPaymentProgress}).catch(()=>{if($('smart'))$('smart').textContent='โหลดข้อมูลไม่สำเร็จ'})}
+function renderAll(){fillTxSelectors();renderDashboard();refreshSmart();renderTransactions();renderCategories();renderAccounts();renderBills();renderDebts();renderBudget();renderSummary();renderSettings();applyUiSettings();void refreshPushStatus()}
 function showAppToast(message,action=null,state=''){
  const el=$('appToast');if(!el)return;el.dataset.saveState=state;clearTimeout(window.__toastTimer);el.replaceChildren();
  const text=document.createElement('span');text.textContent=message;el.append(text);el.classList.remove('hidden');
@@ -741,7 +743,7 @@ function checkDailyRollover(){
  refreshDailyGreeting();
  const day=bangkokDay();
  if(!user||day===dashboardDay||editorOpen())return;
- renderDashboard();renderBudget();renderSummary();dashboardDay=day;
+ renderDashboard();refreshSmart();renderBudget();renderSummary();dashboardDay=day;
 }
 setInterval(checkDailyRollover, 60000);
 document.addEventListener('visibilitychange', () => {
@@ -992,7 +994,7 @@ $('enablePushBtn')?.addEventListener('click',async e=>{const b=e.currentTarget;b
 $('disablePushBtn')?.addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;try{await disablePush()}catch(err){showAppToast('ปิดแจ้งเตือนไม่ได้: '+err.message)}finally{b.disabled=false}});
 $('testPushBtn')?.addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;try{await testPush()}catch(err){showAppToast('ทดสอบไม่ได้: '+err.message)}finally{b.disabled=false}});
 $('defaultAccountSetting')?.addEventListener('change',e=>{writeUiSettings({defaultAccount:e.target.value});showAppToast('ตั้งบัญชีเริ่มต้นแล้ว ✅')});
-$('privacySetting')?.addEventListener('change',e=>{writeUiSettings({privacy:e.target.checked});renderDashboard();renderTransactions();renderAccounts();renderBills();renderDebts();renderBudget();renderSummary();showAppToast(e.target.checked?'ซ่อนยอดเงินแล้ว 👁️':'แสดงยอดเงินแล้ว')});
+$('privacySetting')?.addEventListener('change',e=>{writeUiSettings({privacy:e.target.checked});renderDashboard();refreshSmart();renderTransactions();renderAccounts();renderBills();renderDebts();renderBudget();renderSummary();showAppToast(e.target.checked?'ซ่อนยอดเงินแล้ว 👁️':'แสดงยอดเงินแล้ว')});
 $('dueReminderSetting')?.addEventListener('change',e=>{writeUiSettings({dueReminder:e.target.checked});renderDashboard()});
 $('budgetReminderSetting')?.addEventListener('change',e=>{writeUiSettings({budgetReminder:e.target.checked});renderDashboard()});
 document.addEventListener('click',e=>{
@@ -1006,7 +1008,7 @@ document.addEventListener('change',e=>{
  const label=input.dataset.quickVisible;
  const hidden=new Set(uiSettings.quickHidden);
  if(input.checked)hidden.delete(label);else hidden.add(label);
- writeUiSettings({quickHidden:[...hidden]});renderSettings();renderDashboard();
+ writeUiSettings({quickHidden:[...hidden]});renderSettings();renderDashboard();refreshSmart();
 });
 for(const id of ['txFilterType','txFilterCategory','txFilterMonth','txFilterAccount','txFilterStatus'])$(id).onchange=renderTransactions;$('txSearch').oninput=()=>transactionRenderer.scheduleSearch();$('txType').onchange=()=>changeTxType($('txType').value);$('txCategory').onchange=renderCardPaymentSuggestions;$('summaryYear').onchange=renderSummary;$('summaryMonth').onchange=renderSummary;$('summaryStatus').onchange=renderSummary
 document.addEventListener('click',e=>{const range=e.target.closest('[data-summary-range]');if(range){renderSummary.setRange?.(range.dataset.summaryRange)}})
@@ -1102,7 +1104,7 @@ $('txForm').onsubmit=async e=>{
   
  if(!editing.id&&!duplicateOverride){
   const slipMatches=appliedSlip&&row.transaction_date===appliedSlip.transaction_date&&Math.round(row.amount*100)===Math.round(appliedSlip.amount*100)?findSlipCandidates(row,transactions):[];
-  const duplicates=[...new Map([...findDuplicateCandidates(row,transactions),...slipMatches].map(x=>[x.id,x])).values()];
+  const duplicates=[...new Map([...findDuplicateCandidates(row,transactions),...transactions.filter(t=>t.type===row.type&&t.status!=="cancelled"&&t.transaction_date===row.transaction_date&&Number(t.amount)===Number(row.amount)&&similar(row.description,t.description)),...slipMatches].map(x=>[x.id,x])).values()];
   if(duplicates.length){
    const first=duplicates[0],warning=$('txDuplicateWarning');
    $('txDuplicateText').textContent='พบ '+duplicates.length+' รายการใกล้เคียง · '+fmtDate(first.transaction_date)+' · '+money(first.amount)+' · '+first.description;
@@ -1244,7 +1246,7 @@ async function payRecurringBill(bill,button){
   if(error)throw error;
   if(user?.id!==owner)return;
   billWriteStates.set(key,{state:'saved',id});confirmedWriteRevision++;
-  renderBills();renderDashboard();
+  renderBills();renderDashboard();refreshSmart();
   await loadAll();
   if(user?.id!==owner)return;
   const status=recurringBillMonthStatus(bill,transactions,paidDay);
@@ -1254,7 +1256,7 @@ async function payRecurringBill(bill,button){
    status.state==='pending'?'พบรายการรอจ่ายหรือวันที่อนาคต':'กรุณาตรวจรายการบิลอีกครั้ง';
   showAppToast(message,{label:'ดูบิล',run:()=>showPage('bills')});
  }catch(error){const feedback=financeSaveFeedback(error);
-  if(user?.id===owner&&feedback.state==='uncertain'){billWriteStates.set(key,{state:'uncertain'});confirmedWriteRevision++;renderBills();renderDashboard();}
+  if(user?.id===owner&&feedback.state==='uncertain'){billWriteStates.set(key,{state:'uncertain'});confirmedWriteRevision++;renderBills();renderDashboard();refreshSmart();}
   if(user?.id===owner)showAppToast(feedback.message,{label:'ตรวจรายการ',run:()=>{showPage('transactions');void loadAll()}},feedback.state)}
  finally{billRequestsInFlight.delete(key);if(button?.isConnected){button.disabled=false;button.textContent=originalText;}}
 }
