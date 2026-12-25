@@ -1,5 +1,5 @@
 import {renderFinanceReview,resetFinanceReview} from './finance-review.js?v=20261023-quality02&review=120';
-import {smart,resetSmart,similar} from './smart.js?v=20261023-quality02&smart=120';
+import {smart,resetSmart,similar} from './smart.js?v=20261023-quality02&smart=121';
 import {createCapacityMonitor} from './app-storage.js?v=20261023-quality02';
 import {serializeFinanceBackup,verifyFinanceBackup} from './finance-backup.js?v=20261023-quality02&backup=20';
 import {financeSaveFeedback,showFinanceSaveError,createFinanceFetch,bangkokDay,bangkokDate,readAll,budgetSummary,monthlyDue,billDue,recurringBillMonthStatus,lockFinanceForm,createRetrySafeInsert,recordFinanceError,debtPaymentProgress} from './finance-core.js?v=20261023-quality02&payment=10&billfix=24';
