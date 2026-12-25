@@ -1,9 +1,10 @@
+import {isRepayment} from './finance-review.js?v=20261023-quality02&review=120';
 // Deterministic, local-only analysis. Amounts are aggregated in integer satang.
 export function analyzeExpenses({transactions=[],budgets=[],config,today,groupBy=x=>x.categories?.name||'ไม่ระบุหมวด'}){
  const cents=x=>Math.round(Number(x.amount)*100),sum=rows=>rows.reduce((s,x)=>s+cents(x),0);
  const actual=transactions.filter(x=>x.type==='expense'&&!['cancelled','pending'].includes(x.status)&&/^\d{4}-\d{2}-\d{2}$/.test(String(x.transaction_date))&&x.transaction_date<=today&&Number.isFinite(Number(x.amount))&&Number(x.amount)>=0);
- const repayments=actual.filter(x=>groupBy(x)==='ชำระบัตร/สินเชื่อ');
- const spending=actual.filter(x=>groupBy(x)!=='ชำระบัตร/สินเชื่อ');
+ const repayments=actual.filter(x=>isRepayment(x)||groupBy(x)==='ชำระบัตร/สินเชื่อ');
+ const spending=actual.filter(x=>!isRepayment(x)&&groupBy(x)!=='ชำระบัตร/สินเชื่อ');
  const selected=spending.filter(x=>config.mode==='days'?x.transaction_date.slice(0,7)===config.monthKey:config.keys.includes(x.transaction_date.slice(0,7)));
  const groups=new Map();selected.forEach(x=>{const key=groupBy(x);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(x);});
  const totalCents=sum(selected),ranking=[...groups].map(([name,rows])=>({name,rows,amountCents:sum(rows),percent:totalCents?sum(rows)/totalCents*100:0})).sort((a,b)=>b.amountCents-a.amountCents||a.name.localeCompare(b.name,'th'));

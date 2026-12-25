@@ -43,7 +43,7 @@
 <meta name="apple-mobile-web-app-title" content="My Finance">
 <title>My Finance</title>
 <link rel="preconnect" href="https://esm.sh" crossorigin>
-<link rel="modulepreload" href="../app.js?v=20261023-quality02&payments=14&splash=02&summary=02&period=17&stability=22&billfix=24&home=26&credit=26&daily=27&review=29&gift=30&smart=111">
+<link rel="modulepreload" href="../app.js?v=20261023-quality02&payments=14&splash=02&summary=02&period=17&stability=22&billfix=24&home=26&credit=26&daily=27&review=29&gift=30&smart=120">
 <link rel="preload" as="script" href="../vendor/chart-4.4.7.umd.js?v=20261023-quality02">
 <link rel="stylesheet" href="../style.css?v=20261023-quality02">
 <script src="../theme.js?v=20261023-quality02"></script>
@@ -68,7 +68,7 @@
 <link rel="stylesheet" href="./reference-layout.css?v=20261103-refv6">
 <link rel="stylesheet" href="../summary-periods.css?v=20261023-quality02&period=17">
 <link rel="stylesheet" href="../interface-refresh.css?v=20261023-quality02&ui=23&billfix=24">
-<link rel="stylesheet" href="../smart.css?v=20261023-quality02&smart=111">
+<link rel="stylesheet" href="../smart.css?v=20261023-quality02&smart=120">
 </head>
 <body>
 <div id="authSplash" class="auth-splash" role="status" aria-live="polite" aria-label="กำลังเปิด My Finance">
@@ -175,6 +175,7 @@
         </button>
 
         <section class="card section" id="smart" aria-label="วางแผนการเงิน"></section>
+        <section class="card section" id="financeReview" aria-label="ศูนย์ตรวจสอบการเงิน"></section>
         <div class="card quick-capture section">
           <div class="section-heading"><div><h2>วันนี้มีรายจ่ายอะไรบ้าง?</h2></div></div>
           <div id="quickAdd" class="quick-grid"></div>
@@ -330,8 +331,8 @@
 
         <section class="card settings-card section" aria-labelledby="appVersionTitle">
           <div class="settings-title"><span aria-hidden="true">ⓘ</span><div><h3 id="appVersionTitle">เกี่ยวกับ My Finance</h3><p>เวอร์ชันของแอปที่กำลังเปิดอยู่</p></div></div>
-          <div class="setting-row"><div><b>เวอร์ชันแอป</b><small>อัปเดต <time id="appReleaseDate" datetime="2026-12-25">25 ธันวาคม 2569</time></small></div><strong id="appVersion" class="pill" aria-label="เวอร์ชัน 1.1.1">1.1.1</strong></div>
-          <details class="section"><summary>มีอะไรใหม่ในรุ่นนี้</summary><p>วางแผนหนี้เฉพาะรายการที่มียอดคงเหลือ และแยกบิลที่รอตรวจยอดหลังบันทึก</p><p>แสดงช่วงประมาณการเงินสดเมื่อยังซิงก์บิลไม่เสร็จ</p><p>ปรับแคช PWA และชุดทดสอบให้ตรงกับเวอร์ชันปัจจุบัน</p></details>
+          <div class="setting-row"><div><b>เวอร์ชันแอป</b><small>อัปเดต <time id="appReleaseDate" datetime="2026-12-25">25 ธันวาคม 2569</time></small></div><strong id="appVersion" class="pill" aria-label="เวอร์ชัน 1.2.0">1.2.0</strong></div>
+          <details class="section"><summary>มีอะไรใหม่ในรุ่นนี้</summary><p>แยกยอดรายจ่ายที่ซื้อจริง ยอดชำระหนี้ และเงินสดตามช่องทาง</p><p>วางแผนเงินสด 30 วันตามปฏิทินบิล หนี้ ค่าห้อง และรายรับที่เพิ่ม</p><p>กระทบยอดปิดเดือน เทียบรายจ่าย 3 เดือน และตรวจรายการที่อาจผิดปกติ</p></details>
         </section>
 
         <details class="card settings-guide section" id="appUsageGuide">
@@ -508,7 +509,7 @@
   <div class="fields capture-fields">
     <div class="field full"><label for="txDesc">รายการ / บันทึก</label><input id="txDesc" required placeholder="เช่น ข้าวกลางวัน กาแฟ หรือของเข้าบ้าน" maxlength="250" enterkeyhint="next"></div>
     <div class="field"><label for="txCategory">หมวดหมู่</label><select id="txCategory" required></select></div><div class="field hidden" id="txSubcategoryWrap"><label for="txSubcategory">หมวดย่อย</label><div style="display:flex;align-items:center;gap:8px"><select id="txSubcategory" style="min-width:0;flex:1"><option value="">ไม่ระบุหมวดย่อย</option></select><button type="button" id="txSubcategoryAdd" class="btn secondary" style="flex-shrink:0" aria-label="เพิ่มหมวดย่อยใหม่">+ เพิ่มเอง</button></div></div>
-    <div class="field"><label for="txAccount">บัญชีที่ใช้</label><select id="txAccount"></select></div>
+    <div class="field"><label for="txAccount">บัญชีที่ใช้</label><select id="txAccount"></select><small class="muted">เลือกบัญชีตามช่องทางจ่ายจริง หากซื้อผ่านบัตรให้เลือกบัญชีประเภท credit_card; หากไม่ระบุ ระบบจะแยกช่องทางไว้ตรวจสอบ</small></div>
     <div id="txDebtLinkField" class="field full hidden"><label for="txDebtLink">รายการชำระของบัตร / สินเชื่อ</label><select id="txDebtLink"><option value="">ไม่ผูกกับบัตร / สินเชื่อ</option></select><small id="txDebtLinkHint" class="muted">เลือกเพื่อจำบัตรโดยตรง แม้แก้ชื่อรายการภายหลัง · ไม่เปลี่ยนยอดหนี้อัตโนมัติ</small></div>
     <div id="cardPaymentSuggest" class="field full hidden"><label>เลือกบัตร / สินเชื่อ</label><div id="cardPaymentList" class="payment-suggest-grid"></div><div class="muted">ตรวจจากบัตรที่ผูกไว้ หรือชื่อรายการเก่าที่จับคู่ได้ · ตามเดือนของวันที่บันทึก ไม่ใช่รอบบัญชีธนาคาร</div></div>
     <div class="field full date-field"><label for="txDate">วันที่</label><input id="txDate" type="date" required></div>
@@ -536,7 +537,7 @@
 <script src="../vendor/chart-4.4.7.umd.js?v=20261023-quality02"></script>
 <div id="appToast" class="app-toast hidden" role="status" aria-live="polite"></div>
 <script type="module" src="../slip-reader.js?v=20261023-quality02&review=29"></script>
-<script type="module" src="../app.js?v=20261023-quality02&payments=14&splash=02&summary=02&period=17&stability=22&billfix=24&home=26&credit=26&daily=27&review=29&gift=30&smart=111"></script>
+<script type="module" src="../app.js?v=20261023-quality02&payments=14&splash=02&summary=02&period=17&stability=22&billfix=24&home=26&credit=26&daily=27&review=29&gift=30&smart=120"></script>
 <script type="module" src="../app-nav.js?v=20261023-quality02&menus=08"></script><script type="module" src="./nav-scroll.js?v=20261023-scroll01"></script><script src="./reference-layout.js?v=20261103-refv6" defer></script></body>
 </html>
 

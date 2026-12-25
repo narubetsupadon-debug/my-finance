@@ -14,3 +14,15 @@
 #smart th:first-child{text-align:left}
 #smart output{padding:12px;border-radius:12px;background:#128e801c;font-weight:700}
 .privacy-mode #sf-plan{display:none}
+#financeReview{padding:16px;min-width:0;overflow-wrap:anywhere;font-size:14px;line-height:1.5}
+#financeReview h2{margin:0;font-size:18px}#financeReview h3{font-size:14px;margin:14px 0 6px}#financeReview p,#financeReview li{font-size:13px;margin:6px 0;opacity:.85}
+#financeReview details{border-top:1px solid #8999ad40;padding:0;min-width:0}#financeReview summary{cursor:pointer;font-weight:600;padding:12px 0;display:list-item}
+#financeReview .fr-inner summary{padding:8px 0;font-weight:500}#financeReview .fr-line{display:flex;justify-content:space-between;gap:12px;margin:5px 0;align-items:baseline}
+#financeReview .fr-line>span{min-width:0;flex:1}#financeReview strong{font-variant-numeric:tabular-nums;text-align:right}
+#financeReview label{display:block;margin:10px 0}#financeReview input:not([type=checkbox]){display:block;width:100%;min-width:0;box-sizing:border-box;font-size:16px;min-height:44px}
+#financeReview .fr-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#financeReview .fr-day,#financeReview .fr-ledger{border-top:1px solid #8999ad40;padding:8px 0}
+#financeReview .fr-check input{width:20px;height:20px;vertical-align:middle;accent-color:#087c72}
+#financeReview #frCloseSave{width:100%;min-height:44px}#financeReview #frCloseSave:disabled{opacity:.5}
+#financeReview #frForecastResult,#financeReview #frCloseStatus{padding:10px;background:#128e801c;border-radius:10px}
+.privacy-mode #financeReview .fr-private{display:none}
+@media(max-width:360px){#financeReview .fr-cols{grid-template-columns:1fr}}
