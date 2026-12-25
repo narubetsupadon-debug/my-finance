@@ -1,6 +1,12 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const origin='https://finance.test',scope=origin+'/my-finance/';
 const source=fs.readFileSync(require('node:path').join(__dirname,'../sw.js'),'utf8');
+const html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
+const app=fs.readFileSync(require('node:path').join(__dirname,'../app.js'),'utf8');
+const entry=html.match(/type="module" src="([^"]*app\.js[^"]*)"/)?.[1];
+const smart=app.match(/from '([^']*smart\.js[^']*)'/)?.[1];
+const smartCss=html.match(/href="([^"]*smart\.css[^"]*)"/)?.[1];
+assert.ok(entry&&smart&&smartCss,'Current application and planner asset URLs must exist');
 const current=source.match(/const CACHE='([^']+)'/)[1],previous='my-finance-direct-payment-v1.0.12';
 const key=r=>new URL(typeof r==='string'?r:r.url,scope).href;
 class ScopedRequest extends Request{constructor(url,options){super(new URL(url,scope),options);}}
@@ -43,7 +49,7 @@ function harness(){
  assert.equal(h.state.claim,1);assert.equal(h.stores.has(previous),false);assert.ok(h.stores.has(current));
  assert.ok(h.stores.has('finance-push-receipt-v1'));assert.ok(h.stores.has('unrelated-app'));
  h.state.offline=true;
- for(const file of ['./app.js?v=20261023-quality02&payments=14&splash=02&summary=02&period=17&stability=22&billfix=24&home=26&credit=26&daily=27&review=29&gift=30','./app-planning.js?v=20261023-quality02&payments=14&billfix=24&credit=26&daily=27','./finance-core.js?v=20261023-quality02&payment=10&billfix=24','./app-dashboard.js?v=20261023-quality02&budget=21&billfix=24&home=26&credit=26&gift=30','./interface-refresh.css?v=20261023-quality02&ui=23&billfix=24','./index.html']){
+ for(const file of [entry,smart,smartCss,'./app-planning.js?v=20261023-quality02&payments=14&billfix=24&credit=26&daily=27','./finance-core.js?v=20261023-quality02&payment=10&billfix=24','./app-dashboard.js?v=20261023-quality02&budget=21&billfix=24&home=26&credit=26&gift=30','./interface-refresh.css?v=20261023-quality02&ui=23&billfix=24','./index.html']){
   assert.equal(await (await h.request(file)).text(),'network:'+key(file),'upgraded shell must work offline: '+file);
  }
  assert.equal(h.requests.filter(r=>key(r).includes('payments=12')).length,0,'new shell must not request the old payment module');
