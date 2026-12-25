@@ -1,10 +1,11 @@
-import {smart,resetSmart,similar} from './smart.js?v=20261023-quality02&smart=111';
+import {renderFinanceReview,resetFinanceReview} from './finance-review.js?v=20261023-quality02&review=120';
+import {smart,resetSmart,similar} from './smart.js?v=20261023-quality02&smart=120';
 import {createCapacityMonitor} from './app-storage.js?v=20261023-quality02';
 import {serializeFinanceBackup,verifyFinanceBackup} from './finance-backup.js?v=20261023-quality02&backup=20';
 import {financeSaveFeedback,showFinanceSaveError,createFinanceFetch,bangkokDay,bangkokDate,readAll,budgetSummary,monthlyDue,billDue,recurringBillMonthStatus,lockFinanceForm,createRetrySafeInsert,recordFinanceError,debtPaymentProgress} from './finance-core.js?v=20261023-quality02&payment=10&billfix=24';
 import {fetchFinanceData,createRefreshCoordinator} from './app-data.js?v=20261023-quality02';
 import {createSummaryRenderer} from './summary-highest.js?v=20261023-quality02&period=17&review=29';
-import {createDashboardRenderer} from './app-dashboard.js?v=20261023-quality02&budget=21&billfix=24&home=26&credit=26&gift=30';
+import {createDashboardRenderer} from './app-dashboard.js?v=20261023-quality02&budget=21&billfix=24&home=26&credit=26&gift=30&review=120';
 import {createTransactionRenderer} from './app-transactions.js?v=20261023-quality02';
 import {createPlanningRenderer,debtLogoBrands,debtLogoOptions,bindDebtLogoPicker} from './app-planning.js?v=20261023-quality02&payments=14&billfix=24&credit=26&daily=27';
 import {findDuplicateCandidates,findSlipCandidates,runDataHealthCheck} from './app-safety.js?v=20261023-quality02&review=29';
@@ -221,7 +222,7 @@ async function requestLogout(button){
 }
 $('logout').onclick=()=>requestLogout($('logout'));
 $('settingsLogout')?.addEventListener('click',()=>void requestLogout($('settingsLogout')));
-function clearSessionUI(){resetSmart();
+function clearSessionUI(){resetSmart();resetFinanceReview();
  transactionRenderer.dispose();
  billWriteStates.clear();
  clearSummaryPdf();
@@ -301,7 +302,7 @@ function flushRealtimeAfterEdit(){refreshCoordinator.flush()}
 $('txDialog')?.addEventListener('close',flushRealtimeAfterEdit);
 $('entityDialog')?.addEventListener('close',flushRealtimeAfterEdit);
 $('retryData').onclick=()=>loadAll();
-function refreshSmart(){if(user)void smart({transactions,bills,debts,budgets,today:bangkokDay(),user,supabase,money,esc,fmtDate,recurringBillMonthStatus,debtPaymentProgress,getBillWriteState:(billId,month)=>billWriteStates.get(billWriteKey(user?.id,billId,month))}).catch(()=>{if($('smart'))$('smart').textContent='โหลดข้อมูลไม่สำเร็จ'})}
+function refreshSmart(){if(!user)return;const owner=user.id;const reviewOptions={transactions,accounts,bills,debts,budgets,rentRecords,today:bangkokDay(),user,money,esc,fmtDate,recurringBillMonthStatus,debtPaymentProgress,getBillWriteState:(billId,month)=>billWriteStates.get(billWriteKey(user?.id,billId,month)),canClose:()=>user?.id===owner&&$('syncStatusBar')?.dataset.state==='ok'&&billWriteStates.size===0&&billRequestsInFlight.size===0&&!location.pathname.includes('/preview/')};try{renderFinanceReview(reviewOptions)}catch(error){recordFinanceError('finance-review',error);if($('financeReview'))$('financeReview').textContent='โหลดศูนย์ตรวจสอบไม่สำเร็จ กรุณาโหลดข้อมูลใหม่'}void smart({transactions,bills,debts,budgets,today:bangkokDay(),user,supabase,money,esc,fmtDate,recurringBillMonthStatus,debtPaymentProgress,getBillWriteState:(billId,month)=>billWriteStates.get(billWriteKey(user?.id,billId,month))}).catch(()=>{if($('smart'))$('smart').textContent='โหลดข้อมูลไม่สำเร็จ'})}
 function renderAll(){fillTxSelectors();renderDashboard();refreshSmart();renderTransactions();renderCategories();renderAccounts();renderBills();renderDebts();renderBudget();renderSummary();renderSettings();applyUiSettings();void refreshPushStatus()}
 function showAppToast(message,action=null,state=''){
  const el=$('appToast');if(!el)return;el.dataset.saveState=state;clearTimeout(window.__toastTimer);el.replaceChildren();

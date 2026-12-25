@@ -11,6 +11,8 @@ const appTransactions=fs.readFileSync(root+'app-transactions.js','utf8').replace
 const appPlanning=fs.readFileSync(root+'app-planning.js','utf8').replaceAll('export ','').replace(/^import .*$/gm,'');
 const appSafety=fs.readFileSync(root+'app-safety.js','utf8').replaceAll('export ','').replace(/^import .*$/gm,'');
 // Keep module scope intact while this DOM harness strips static imports.
+const financeReviewModule=fs.readFileSync(root+'finance-review.js','utf8').replaceAll('export ','').replace(/^import .*$/gm,'');
+const financeReviewBindings='const {isRepayment,renderFinanceReview,resetFinanceReview}=(()=>{'+financeReviewModule+';return {isRepayment,renderFinanceReview,resetFinanceReview};})();';
 const smartModule=fs.readFileSync(root+'smart.js','utf8').replaceAll('export ','').replace(/^import .*$/gm,'');
 const smartBindings='const {smart,resetSmart,similar}=(()=>{'+smartModule+';return {smart,resetSmart,similar};})();';
 const backupCore=fs.readFileSync(root+'finance-backup.js','utf8').replaceAll('export ','').replace(/^import .*$/gm,'');
@@ -41,7 +43,7 @@ async function page(html,js,data,expose,storage={},options={}){
  w.HTMLDialogElement.prototype.showModal=function(){this.open=true};w.HTMLDialogElement.prototype.close=function(){this.open=false};
  let code=fs.readFileSync(root+js,'utf8').replace(/^import .*$/gm,'');
  if(js==='salary.js')code=code.replace('document,canRead:', 'document,readPdf:async()=>window.mockPayslipDraft,canRead:');
- const api=await w.eval('(async()=>{'+core+'\n'+appStorage+'\n'+appData+'\n'+expenseAnalysis+'\n'+totalDetails+'\n'+appSummary+'\n'+appDashboard+'\n'+appTransactions+'\n'+appPlanning+'\n'+appSafety+'\n'+payslip+'\n'+rentCore+'\n' +backupCore+'\n'+smartBindings+'\n'+code+'\nreturn {'+expose+'};})()');
+ const api=await w.eval('(async()=>{'+core+'\n'+appStorage+'\n' +appData+'\n'+financeReviewBindings+'\n'+expenseAnalysis+'\n'+totalDetails+'\n'+appSummary+'\n'+appDashboard+'\n'+appTransactions+'\n'+appPlanning+'\n'+appSafety+'\n'+payslip+'\n'+rentCore+'\n' +backupCore+'\n'+smartBindings+'\n'+code+'\nreturn {'+expose+'};})()');
  return {w,api,state,close:()=>w.close(),el:id=>w.document.getElementById(id)};
 }
 (async()=>{

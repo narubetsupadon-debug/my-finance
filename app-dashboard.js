@@ -1,4 +1,4 @@
-import {analyzeExpenses} from './expense-analysis.js?v=20261023-quality02';
+import {analyzeExpenses} from './expense-analysis.js?v=20261023-quality02&review=120';
 import {sumTransactionAmounts} from './finance-core.js?v=20261023-quality02&payment=10&billfix=24';
 import {recurringBillMonthStatus} from './finance-core.js?v=20261023-quality02&payment=10&billfix=24';
 import {createTotalDetails,bindTotal} from './total-details.js?v=20261023-quality02';
