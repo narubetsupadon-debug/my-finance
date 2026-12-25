@@ -1,4 +1,4 @@
-import {smart,resetSmart,similar} from './smart.js?v=110';
+import {smart,resetSmart,similar} from './smart.js?v=20261023-quality02&smart=111';
 import {createCapacityMonitor} from './app-storage.js?v=20261023-quality02';
 import {serializeFinanceBackup,verifyFinanceBackup} from './finance-backup.js?v=20261023-quality02&backup=20';
 import {financeSaveFeedback,showFinanceSaveError,createFinanceFetch,bangkokDay,bangkokDate,readAll,budgetSummary,monthlyDue,billDue,recurringBillMonthStatus,lockFinanceForm,createRetrySafeInsert,recordFinanceError,debtPaymentProgress} from './finance-core.js?v=20261023-quality02&payment=10&billfix=24';
@@ -301,7 +301,7 @@ function flushRealtimeAfterEdit(){refreshCoordinator.flush()}
 $('txDialog')?.addEventListener('close',flushRealtimeAfterEdit);
 $('entityDialog')?.addEventListener('close',flushRealtimeAfterEdit);
 $('retryData').onclick=()=>loadAll();
-function refreshSmart(){if(user)void smart({transactions,bills,debts,budgets,today:bangkokDay(),user,supabase,money,esc,fmtDate,recurringBillMonthStatus,debtPaymentProgress}).catch(()=>{if($('smart'))$('smart').textContent='โหลดข้อมูลไม่สำเร็จ'})}
+function refreshSmart(){if(user)void smart({transactions,bills,debts,budgets,today:bangkokDay(),user,supabase,money,esc,fmtDate,recurringBillMonthStatus,debtPaymentProgress,getBillWriteState:(billId,month)=>billWriteStates.get(billWriteKey(user?.id,billId,month))}).catch(()=>{if($('smart'))$('smart').textContent='โหลดข้อมูลไม่สำเร็จ'})}
 function renderAll(){fillTxSelectors();renderDashboard();refreshSmart();renderTransactions();renderCategories();renderAccounts();renderBills();renderDebts();renderBudget();renderSummary();renderSettings();applyUiSettings();void refreshPushStatus()}
 function showAppToast(message,action=null,state=''){
  const el=$('appToast');if(!el)return;el.dataset.saveState=state;clearTimeout(window.__toastTimer);el.replaceChildren();
