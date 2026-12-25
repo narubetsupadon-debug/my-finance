@@ -10,6 +10,9 @@ const appDashboard=['budget-overview.js','app-dashboard.js'].map(file=>fs.readFi
 const appTransactions=fs.readFileSync(root+'app-transactions.js','utf8').replaceAll('export ','').replace(/^import .*$/gm,'');
 const appPlanning=fs.readFileSync(root+'app-planning.js','utf8').replaceAll('export ','').replace(/^import .*$/gm,'');
 const appSafety=fs.readFileSync(root+'app-safety.js','utf8').replaceAll('export ','').replace(/^import .*$/gm,'');
+// Keep module scope intact while this DOM harness strips static imports.
+const smartModule=fs.readFileSync(root+'smart.js','utf8').replaceAll('export ','').replace(/^import .*$/gm,'');
+const smartBindings='const {smart,resetSmart,similar}=(()=>{'+smartModule+';return {smart,resetSmart,similar};})();';
 const backupCore=fs.readFileSync(root+'finance-backup.js','utf8').replaceAll('export ','').replace(/^import .*$/gm,'');
 const rentCore=fs.readFileSync(root+'rent-core.js','utf8').replaceAll('export ','').replace(/^import .*$/gm,'');
 const totalDetails=fs.readFileSync(root+'total-details.js','utf8').replaceAll('export ','');
@@ -20,7 +23,7 @@ function dbMock(data,options={}){
  db.rpc=async(name,args)=>{state.rpcs.push({name,args});return state.fail?{error:{message:'offline'}}:{data:name==='export_finance_backup_v2'?state.backupPayload:name==='finance_health_check'?(state.healthCounts||Object.fromEntries(['duplicateGroups','orphanCar','orphanSalary','orphanInstallments','orphanRent','mismatchCar','mismatchSalary','mismatchInstallments','mismatchRent','brokenSourceLinks','invalidDimensions','billDuplicateGroups','orphanBills'].map(k=>[k,0]))):'rpc-saved',error:null};};
  db.from=table=>{
   let rows=[...(data[table]||[])],write=null,writingUpdate=false;
-  const q={select(){return q},order(){return q},limit(n){rows=rows.slice(0,n);return q},eq(k,v){rows=rows.filter(r=>r[k]===v);return q},neq(k,v){rows=rows.filter(r=>r[k]!==v);return q},not(k,op,v){if(op==='is'&&v===null)rows=rows.filter(r=>r[k]!==null&&r[k]!==undefined);return q},
+  const q={select(){return q},order(){return q},limit(n){rows=rows.slice(0,n);return q},eq(k,v){rows=rows.filter(r=>r[k]===v);return q},neq(k,v){rows=rows.filter(r=>r[k]!==v);return q},gte(k,v){rows=rows.filter(r=>r[k]>=v);return q},lte(k,v){rows=rows.filter(r=>r[k]<=v);return q},not(k,op,v){if(op==='is'&&v===null)rows=rows.filter(r=>r[k]!==null&&r[k]!==undefined);return q},
   insert(row){writingUpdate=false;write=row;state.writes.push({table,row});return q},update(row){writingUpdate=true;write=row;state.writes.push({table,row});return q},
   maybeSingle:async()=>rows.length?q.single():{data:null,error:null},
   single:async()=>{if(state.writeGate)await state.writeGate;if(state.writeError)return {error:state.writeError};if(state.fail)return {error:{message:'offline'}};if(state.failAfterWrite)state.fail=true;if(state.loseResponse){state.loseResponse=false;data[table]=[...(data[table]||[]),{...write,id:write.id||'saved'}];return {error:{message:'response lost'}}}if(state.persistWrites){data[table]??=[];if(writingUpdate){for(const r of rows)Object.assign(r,write);return {data:{id:rows[0]?.id}};}data[table].push({...write});return {data:{id:write.id}};}return {data:{id:'saved'}}},
@@ -38,7 +41,7 @@ async function page(html,js,data,expose,storage={},options={}){
  w.HTMLDialogElement.prototype.showModal=function(){this.open=true};w.HTMLDialogElement.prototype.close=function(){this.open=false};
  let code=fs.readFileSync(root+js,'utf8').replace(/^import .*$/gm,'');
  if(js==='salary.js')code=code.replace('document,canRead:', 'document,readPdf:async()=>window.mockPayslipDraft,canRead:');
- const api=await w.eval('(async()=>{'+core+'\n'+appStorage+'\n'+appData+'\n'+expenseAnalysis+'\n'+totalDetails+'\n'+appSummary+'\n'+appDashboard+'\n'+appTransactions+'\n'+appPlanning+'\n'+appSafety+'\n'+payslip+'\n'+rentCore+'\n'+backupCore+'\n'+code+'\nreturn {'+expose+'};})()');
+ const api=await w.eval('(async()=>{'+core+'\n'+appStorage+'\n'+appData+'\n'+expenseAnalysis+'\n'+totalDetails+'\n'+appSummary+'\n'+appDashboard+'\n'+appTransactions+'\n'+appPlanning+'\n'+appSafety+'\n'+payslip+'\n'+rentCore+'\n' +backupCore+'\n'+smartBindings+'\n'+code+'\nreturn {'+expose+'};})()');
  return {w,api,state,close:()=>w.close(),el:id=>w.document.getElementById(id)};
 }
 (async()=>{
@@ -327,6 +330,7 @@ async function page(html,js,data,expose,storage={},options={}){
  assert.equal(billsPage.state.rpcs.at(-1).name,'pay_recurring_bill');assert.equal(billsPage.state.rpcs.at(-1).args.p_bill_id,'bill1');
  assert.match(billsPage.el('billList').textContent,/บันทึกแล้ว · รอซิงก์/,'confirmed RPC must block second bill payment until readback');
  assert.equal(billsPage.el('billList').querySelector('[data-pay-bill="bill1"]'),null,'no duplicate full-payment action after server confirmation');
+ assert.match(billsPage.el('smart').textContent,/ยอดบิลที่รอตรวจสอบ/);assert.match(billsPage.el('smart').textContent,/บันทึกแล้ว · รอตรวจยอด/);
  billsPage.w.openEntity('bill','bill1');assert.equal(billsPage.el('entityFields').querySelector('[name=payment_source]').value,'account:acc');billsPage.el('entityDialog').close();
  const cardBill={...bill,id:'bill2',name:'Spotify',account_id:null,debt_id:'kplus',accounts:null};
  const cardPage=await page('index.html','app.js',{categories,accounts,transactions:[],bills:[cardBill],debts:[debt]},'loadAll');
@@ -349,6 +353,7 @@ async function page(html,js,data,expose,storage={},options={}){
   assert.equal(stale.el('billList').querySelector('[data-pay-bill]'),null);
   if(txStatus==='paid'){
    assert.match(stale.el('nextBillAmount').textContent,/399/);
+   assert.match(stale.el('smart').textContent,/399/);assert.doesNotMatch(stale.el('smart').textContent,/ยอดบิลที่รอตรวจสอบ/);
    shared.transactions.push({...paidTx,id:'balance',amount:399});
    await stale.api.loadAll();
    assert.doesNotMatch(stale.el('upcomingList').textContent,/ค่าเน็ต/);

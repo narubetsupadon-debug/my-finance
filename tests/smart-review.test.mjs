@@ -73,3 +73,8 @@ test('cash plan displays a range while the bill receipt is not fully reconciled'
   form.oninput();assert.equal(output.textContent,'คาดว่าเหลือ 200.00 ถึง คาดว่าเหลือ 600.00');
  } finally{globalThis.document=previousDocument;}
 });
+
+test('legacy default-active debts and monthly bills are handled consistently with the wallet',()=>{
+ const r=report(opts({debts:[{...debt,is_active:null},{...debt,id:'unknown',installment_amount:null,name:'Unspecified'}],bills:[{...bill,frequency:undefined}]}));
+ assert.equal(r.fixed,90000);assert.equal(r.next,50000);assert.equal(r.loans.find(x=>x.name==='Unspecified').unknown,true);
+});

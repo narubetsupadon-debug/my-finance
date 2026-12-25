@@ -25,9 +25,9 @@ export function report({transactions,bills,debts,budgets,today,recurringBillMont
  const rows=paid.filter(t=>t.transaction_date.startsWith(key)&&+t.transaction_date.slice(8)<=end);
  return {label:key.slice(5)+'/'+key.slice(2,4),end,values:rows.length?[sum(rows),sum(rows.filter(coffee)),sum(rows.filter(t=>eat(t)&&!coffee(t))),sum(rows.filter(t=>t.categories?.name==='ช้อปปิ้ง'&&!coffee(t)))]:null};
  });
- const active=debts.filter(t=>t.is_active);
- const loans=active.filter(t=>Number(t.outstanding_amount)>0).map(t=>({name:t.name,now:debtPaymentProgress(t,debts,transactions,today,today).remainingCents,next:Math.round(t.installment_amount*100),unknown:+t.outstanding_amount>0&&+t.installment_amount===0})).filter(t=>t.next||t.unknown);
- const due=bills.filter(b=>b.is_active&&(b.frequency==='monthly'||b.next_due_date?.startsWith(current))).map(b=>{
+ const active=debts.filter(t=>t.is_active!==false);
+ const loans=active.filter(t=>Number(t.outstanding_amount)>0).map(t=>({name:t.name,now:debtPaymentProgress(t,debts,transactions,today,today).remainingCents,next:Math.max(0,Math.round(Number(t.installment_amount||0)*100)),unknown:!(Number(t.installment_amount)>0)})).filter(t=>t.next||t.unknown);
+ const due=bills.filter(b=>b.is_active&&(b.frequency==='monthly'||!b.frequency||b.next_due_date?.startsWith(current))).map(b=>{
  const writeState=getBillWriteState(b.id,current)?.state||null;
  const remaining=recurringBillMonthStatus(b,transactions,today).remainingCents;
  // RPC may return an existing pending/partial entry. A receipt is not proof of full payment.
