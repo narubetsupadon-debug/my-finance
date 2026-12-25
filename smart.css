@@ -26,3 +26,15 @@
 #financeReview #frForecastResult,#financeReview #frCloseStatus{padding:10px;background:#128e801c;border-radius:10px}
 .privacy-mode #financeReview .fr-private{display:none}
 @media(max-width:360px){#financeReview .fr-cols{grid-template-columns:1fr}}
+
+#dashboardPage .money-tools{padding:0 16px;overflow:hidden;min-width:0}
+#dashboardPage .money-tools>details+details{border-top:1px solid #8999ad40}
+#dashboardPage .money-tools>details>summary{display:flex;align-items:center;justify-content:space-between;list-style:none;cursor:pointer;min-height:52px;gap:12px;font-size:15px;font-weight:600}
+.money-tools>details>summary::-webkit-details-marker{display:none}
+.money-tools>details>summary:after{content:"";width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg);margin-right:5px}
+.money-tools>details[open]>summary:after{transform:rotate(225deg)}
+#dashboardPage .money-tools :is(#smart,#financeReview){border:0;box-shadow:none;background:transparent;padding:0 0 10px;margin:0;border-radius:0}
+.money-tools #financeReview>h2,.money-tools #financeReview>h2+p{display:none}
+.money-tools :is(#smart,#financeReview)>details>summary{font-weight:500;min-height:44px;box-sizing:border-box}
+#dashboardPage .money-tools summary:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
+@media(max-width:480px){#dashboardPage .money-tools{padding:0 13px}#dashboardPage .money-tools>details>summary{font-size:14px}}
