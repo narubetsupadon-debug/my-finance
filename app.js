@@ -1,4 +1,4 @@
-import {mountQuick} from './quick-expense.js?v=122';
+import {mountQuick} from './quick-expense.js?v=123';
 import {renderFinanceReview,resetFinanceReview} from './finance-review.js?v=20261023-quality02&review=120';
 import {smart,resetSmart,similar} from './smart.js?v=20261023-quality02&smart=121';
 import {createCapacityMonitor} from './app-storage.js?v=20261023-quality02';
@@ -808,7 +808,7 @@ const transactionRenderer=createTransactionRenderer({
 function filteredTx(){return transactionRenderer.filteredTx()}
 function renderTransactions(){return transactionRenderer.renderTransactions()}
 function renderTxList(el,arr,compact=false){return transactionRenderer.renderTxList(el,arr,compact)}
-function renderCategories(){const usage=new Map();for(const t of transactions)usage.set(t.category_id,(usage.get(t.category_id)||0)+1);for(const type of ['expense','income']){const el=$(type==='expense'?'expenseCats':'incomeCats'),arr=categories.filter(c=>c.type===type);el.innerHTML=arr.length?arr.map(c=>'<div class="category-card"><div class="left"><span class="icon">'+esc(c.icon||'🏷️')+'</span><span class="name">'+esc(c.name)+'<small class="muted category-usage">ใช้ใน '+(usage.get(c.id)||0)+' รายการ</small></span></div><div class="actions"><button class="btn small soft" data-edit="category" data-id="'+c.id+'">แก้</button><button class="btn small danger" data-del="categories" data-id="'+c.id+'">ลบ</button></div></div>').join(''):'<div class="empty">ยังไม่มีหมวด</div>'}}
+function renderCategories(){const usage=new Map();for(const t of transactions)usage.set(t.category_id,(usage.get(t.category_id)||0)+1);for(const type of ['expense','income']){const el=$(type==='expense'?'expenseCats':'incomeCats'),arr=categories.filter(c=>c.type===type);el.innerHTML=arr.length?arr.map(c=>'<div class="category-group"><div class="category-card"><div class="left"><span class="icon">'+esc(c.icon||'🏷️')+'</span><span class="name">'+esc(c.name)+'<small class="muted category-usage">ใช้ใน '+(usage.get(c.id)||0)+' รายการ</small></span></div><div class="actions"><button class="btn small soft" data-edit="category" data-id="'+c.id+'">แก้</button><button class="btn small danger" data-del="categories" data-id="'+c.id+'">ลบ</button></div></div>'+childPreview(c)+'</div>').join(''):'<div class="empty">ยังไม่มีหมวด</div>'}}
 function renderAccounts(){const active=accounts.filter(a=>a.is_active!==false);$('accountList').innerHTML=active.length?active.map(a=>'<div class="item"><div><b>🏦 '+esc(a.name)+'</b><span class="muted">'+(a.account_number?'เลขที่บัญชี '+esc('•••• '+String(a.account_number).replace(/\s/g,'').slice(-4))+' · ':'')+esc(a.account_type)+(a.note?' · '+esc(a.note):'')+'</span></div><span class="amount"><small class="muted">ยอดตั้งต้น</small> '+money(a.opening_balance)+'</span><div class="actions"><button class="btn small soft" data-edit="account" data-id="'+a.id+'">แก้ไข</button><button class="btn small danger" data-del="accounts" data-id="'+a.id+'">ลบ</button></div></div>').join(''):'<div class="empty">ยังไม่มีบัญชี</div>'}
 const planningRenderer=createPlanningRenderer({
  $,
@@ -913,12 +913,27 @@ const SUBCATEGORY_DEFAULTS={
  'สุขภาพ':['ยา','พบแพทย์','ดูแลสุขภาพ','อื่นๆ']
 };
 const SUBCATEGORY_EMOJI={
+ 'ผลไม้':'🍎','PayLater':'📆','สินเชื่อเงินสด':'💵','แลกเงินเที่ยว':'💱','ค่าอาหาร':'🍱','ค่าสมาชิก':'🎫',
+ 'เงินฝากธนาคาร':'🏦','Dime':'📈','ซักรีด':'🧺','ดูแลมอเตอร์ไซค์':'🛵','ให้ครอบครัวยืม':'🤝','ตัดผม':'💇',
+
  'อาหาร':'🍜','กาแฟ':'☕','เครื่องดื่ม':'🧋','ขนม':'🍰','ค่างวดรถ':'🚘','น้ำมัน':'⛽','ทางด่วน/ที่จอด':'🅿️','ซ่อมบำรุง':'🔧','ประกัน/ภาษี':'🛡️','ล้างรถ':'🧽','ของใช้ส่วนตัว':'🧴','เสื้อผ้า':'👕','ของใช้ในบ้าน':'🧺','อุปกรณ์อิเล็กทรอนิกส์':'📱','เดินทาง':'🚆','ที่พัก':'🛏️','อาหารระหว่างเที่ยว':'🍱','กิจกรรม':'🎟️','ของฝาก':'🎁','ขนส่งสาธารณะ':'🚇','แท็กซี่/เรียกรถ':'🚕','ค่าโดยสารอื่นๆ':'🎫','ค่าไฟ':'💡','ค่าน้ำ':'💧','โทรศัพท์/อินเทอร์เน็ต':'📶','สมาชิก/รายเดือน':'🔁','ชำระบัตรเครดิต':'💳','ชำระสินเชื่อ':'🏦','ผ่อนสินค้า':'📦','ค่าเช่าห้อง':'🏠','ค่าน้ำ/ไฟ':'🚿','ค่าใช้จ่ายเกี่ยวกับห้อง':'🛋️','เกม':'🎮','ภาพยนตร์':'🎬','สตรีมมิง':'📺','ยา':'💊','พบแพทย์':'🩺','ดูแลสุขภาพ':'🧘','อื่นๆ':'🏷️'};
+function childIcon(name,cat){
+ return Object.hasOwn(SUBCATEGORY_EMOJI,name)?SUBCATEGORY_EMOJI[name]:(cat?.icon||'🏷️');
+}
+function childNames(cat){
+ const base=Object.hasOwn(SUBCATEGORY_DEFAULTS,cat?.name)?SUBCATEGORY_DEFAULTS[cat.name]:[];
+ const extra=subcategories.filter(s=>s.category_id===cat?.id&&s.is_active!==false).map(s=>s.name);
+ return [...new Set([...base,...extra])];
+}
+function childPreview(cat){
+ if(cat.type!=='expense')return '';
+ const names=childNames(cat);
+ if(!names.length)return '';
+ return '<details class="child-preview"><summary>'+names.length+' หมวดย่อย</summary><div>'+names.map(n=>'<span>'+esc(childIcon(n,cat))+' '+esc(n)+'</span>').join('')+'</div></details>';
+}
 function syncTxSubcategory(value){
  const cat=categories.find(c=>c.id===$('txCategory').value);
- const defaults=SUBCATEGORY_DEFAULTS[cat?.name]||[];
- const custom=subcategories.filter(s=>s.category_id===cat?.id&&s.is_active!==false).map(s=>s.name);
- const options=[...new Set([...defaults,...custom])];
+ const options=childNames(cat);
  // Preserve an older child category only while editing its original parent.
  const original=editing.id?transactions.find(t=>t.id===editing.id):null;
  const legacy=original&&original.category_id===cat?.id?String(original.subcategory||'').trim():'';
@@ -929,7 +944,7 @@ function syncTxSubcategory(value){
  wrap.classList.toggle('hidden',!enabled);
  select.disabled=!enabled;
  select.required=false;
- select.replaceChildren(new Option('ไม่ระบุหมวดย่อย',''),...options.map(name=>new Option((SUBCATEGORY_EMOJI[name]||'✨')+' '+name,name)));
+ select.replaceChildren(new Option('ไม่ระบุหมวดย่อย',''),...options.map(name=>new Option(childIcon(name,cat)+' '+name,name)));
  select.value=value&&options.includes(value)?value:'';
  if(add)add.disabled=!enabled;
 }
@@ -949,6 +964,7 @@ $('txSubcategoryAdd')?.addEventListener('click',async()=>{
   if(error)throw error;
   if(user?.id!==ownerId)return;
   if(!subcategories.some(item=>item.id===data.id))subcategories.push(data);
+  renderCategories();
   if($('txCategory').value===categoryId)syncTxSubcategory(name);
   showAppToast('เพิ่มหมวดย่อย '+name+' แล้ว ✅');
  }catch(error){
