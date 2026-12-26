@@ -1,0 +1,15 @@
+#quickExpense{padding:15px;min-width:0;overflow:hidden}
+#quickExpense .qe-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#quickExpense button{background:#155ac1;color:white;border:0;border-radius:13px;min-height:42px;font-size:14px;padding:8px 15px;width:auto;cursor:pointer}
+#quickExpense textarea,#quickExpense select{display:block;box-sizing:border-box;width:100%;min-width:0;font:inherit;font-size:16px;border:1px solid #879abe66;border-radius:12px;padding:9px;color:inherit;background:transparent}
+#quickExpense textarea{margin:10px 0 4px;resize:vertical;line-height:1.4}
+#quickExpense .qe-picks{display:flex;overflow-x:auto;gap:7px;padding:5px 0}
+#quickExpense .qe-picks button{flex:none;background:#eaf3ff;color:#154b91;white-space:nowrap;font-size:13px;padding:6px 12px}
+#quickExpense .qe-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:7px;padding:10px 0;border-top:1px solid #879abe44}
+#quickExpense b{grid-column:1/-1;overflow-wrap:anywhere}
+#quickExpense label{display:block;color:#ae5312;margin:10px 0}
+#quickExpense input{width:19px;height:19px;vertical-align:middle}
+#quickExpense button[data-save]{width:100%;min-height:46px}
+#quickExpense [role=status]:not(:empty){margin-top:9px;font-size:14px}
+#quickExpense button:disabled{opacity:.6}
+.privacy-mode #quickExpense .qe-picks{display:none}

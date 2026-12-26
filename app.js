@@ -1,3 +1,4 @@
+import {mountQuick} from './quick-expense.js?v=122';
 import {renderFinanceReview,resetFinanceReview} from './finance-review.js?v=20261023-quality02&review=120';
 import {smart,resetSmart,similar} from './smart.js?v=20261023-quality02&smart=121';
 import {createCapacityMonitor} from './app-storage.js?v=20261023-quality02';
@@ -168,7 +169,7 @@ function applyUiSettings(){
  document.documentElement.dataset.accent=uiSettings.accent||'purple';
  document.documentElement.style.setProperty('--primary',accent[0]);
  document.documentElement.style.setProperty('--primary2',accent[1]);
- document.body?.classList.toggle('privacy-mode',!!uiSettings.privacy);
+ document.body?.classList.toggle('privacy-mode',!!uiSettings.privacy);if(typeof updateQuick==='function')updateQuick();
  if(uiSettings.privacy)clearSummaryPdf();
  document.querySelectorAll('[data-accent]').forEach(b=>b.classList.toggle('active',b.dataset.accent===uiSettings.accent));
 }
@@ -222,7 +223,7 @@ async function requestLogout(button){
 }
 $('logout').onclick=()=>requestLogout($('logout'));
 $('settingsLogout')?.addEventListener('click',()=>void requestLogout($('settingsLogout')));
-function clearSessionUI(){resetSmart();resetFinanceReview();
+function clearSessionUI(){updateQuick=null;$('quickExpense')?.replaceChildren();resetSmart();resetFinanceReview();
  transactionRenderer.dispose();
  billWriteStates.clear();
  clearSummaryPdf();
@@ -303,7 +304,28 @@ $('txDialog')?.addEventListener('close',flushRealtimeAfterEdit);
 $('entityDialog')?.addEventListener('close',flushRealtimeAfterEdit);
 $('retryData').onclick=()=>loadAll();
 function refreshSmart(){if(!user)return;const owner=user.id;const reviewOptions={transactions,accounts,bills,debts,budgets,rentRecords,today:bangkokDay(),user,money,esc,fmtDate,recurringBillMonthStatus,debtPaymentProgress,getBillWriteState:(billId,month)=>billWriteStates.get(billWriteKey(user?.id,billId,month)),canClose:()=>user?.id===owner&&$('syncStatusBar')?.dataset.state==='ok'&&billWriteStates.size===0&&billRequestsInFlight.size===0&&!location.pathname.includes('/preview/')};try{renderFinanceReview(reviewOptions)}catch(error){recordFinanceError('finance-review',error);if($('financeReview'))$('financeReview').textContent='โหลดศูนย์ตรวจสอบไม่สำเร็จ กรุณาโหลดข้อมูลใหม่'}void smart({transactions,bills,debts,budgets,today:bangkokDay(),user,supabase,money,esc,fmtDate,recurringBillMonthStatus,debtPaymentProgress,getBillWriteState:(billId,month)=>billWriteStates.get(billWriteKey(user?.id,billId,month))}).catch(()=>{if($('smart'))$('smart').textContent='โหลดข้อมูลไม่สำเร็จ'})}
-function renderAll(){fillTxSelectors();renderDashboard();refreshSmart();renderTransactions();renderCategories();renderAccounts();renderBills();renderDebts();renderBudget();renderSummary();renderSettings();applyUiSettings();void refreshPushStatus()}
+var updateQuick;
+function renderQuick(){
+ const root=$('quickExpense');
+ if(!root||!user)return;
+ if(updateQuick){updateQuick();return}
+ updateQuick=mountQuick(root,()=>({transactions,categories,accounts,esc,accountLabel,money,similar,duplicate:findDuplicateCandidates,id:user?.id,today:bangkokDay(),favorites:readFavorites(),preview:location.pathname.includes('/preview/')}),async rows=>{
+ const owner=user?.id;
+ if(!owner||rows.some(t=>t.user_id!==owner)||location.pathname.includes('/preview/'))throw Error();
+ const ids=new Set(rows.map(t=>t.id));
+ const {error}=await supabase.from('transactions').insert(rows);
+ if(error){
+ if(error.code!=='23505')throw error;
+ const result=await supabase.from('transactions').select('*').eq('user_id',owner).in('id',[...ids]);
+ if(result.error||!rows.every(t=>result.data.some(d=>d.id===t.id&&d.description===t.description&&Number(d.amount)===t.amount&&d.category_id===t.category_id&&d.account_id===t.account_id)))throw error;
+ }
+ if(user?.id!==owner)return;
+ confirmedWriteRevision++;
+ transactions=[...rows.map(t=>({...t,created_at:new Date().toISOString(),categories:categories.find(c=>c.id===t.category_id),accounts:accounts.find(a=>a.id===t.account_id)})),...transactions.filter(t=>!ids.has(t.id))];
+ void refreshSavedNotice('บันทึกแล้ว '+rows.length+' รายการ').catch(()=>{if(user?.id===owner)savedNotice('บันทึกแล้ว',false)});
+ });
+}
+function renderAll(){renderQuick();fillTxSelectors();renderDashboard();refreshSmart();renderTransactions();renderCategories();renderAccounts();renderBills();renderDebts();renderBudget();renderSummary();renderSettings();applyUiSettings();void refreshPushStatus()}
 function showAppToast(message,action=null,state=''){
  const el=$('appToast');if(!el)return;el.dataset.saveState=state;clearTimeout(window.__toastTimer);el.replaceChildren();
  const text=document.createElement('span');text.textContent=message;el.append(text);el.classList.remove('hidden');
