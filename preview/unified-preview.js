@@ -66,6 +66,8 @@ try{
  data.car_installments=[{id:'car-sample',user_id:owner,installment_no:1,due_date:month+'-20',scheduled_amount:6000,partner_amount:null,my_amount:null,status:'pending'}];
  data.car_expenses=[{id:'fuel-sample',user_id:owner,expense_type:'fuel',expense_date:day(1),description:'เติมน้ำมัน',amount:800,created_at:today+'T00:00:00Z'}];
  data.finance_subcategories=[{id:'home-cook',user_id:owner,category_id:'food',name:'อาหารทำเอง',is_active:true}];
+ const carDemo=screen==='index'&&params.get('carLink')==='1'?await import('./car-mock.js?v=124'):null;
+ if(carDemo){carDemo.simulateSchedule(data,month,owner);label.textContent='TEST · ค่างวดรถ · ข้อมูลจำลองเท่านั้น';}
  const channel={on(){return this;},subscribe(){return this;}};
  window.modernDemoDb={auth:{getSession:async()=>({data:{session:{user}},error:null}),getUser:async()=>({data:{user}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signOut:async()=>({error:{message:'นี่คือหน้าตัวอย่าง ไม่ได้เชื่อมต่อบัญชีจริง'}})},
   channel:()=>channel,removeChannel(){},rpc:async(name)=>name==='export_finance_backup_v2'?({data:{format:'my-finance-backup',version:2,owner_id:owner,exported_at:new Date().toISOString(),data:Object.fromEntries(['categories','accounts','transactions','bills','debts','budgets','salary_records','car_installments','car_expenses','rent_records','finance_subcategories'].map(t=>[t,data[t]||[]]))},error:null}):({data:null,error:null}),from(table){
@@ -74,7 +76,7 @@ try{
    const q={select(){return q;},order(key,options={}){orders.push([key,options.ascending!==false]);return q;},limit(n){limit=n;return q;},eq(key,value){filters.push(r=>r[key]===value);return q;},neq(key,value){filters.push(r=>r[key]!==value);return q;},not(key){filters.push(r=>r[key]!=null);return q;},
     insert(value){write=value;operation='insert';return q;},update(value){write=value;operation='update';return q;},delete(){operation='delete';return q;},
     async maybeSingle(){return rows().length?q.single():{data:null,error:null};},
-    async single(){data[table]??=[];if(operation==='insert'){if(data[table].some(r=>r.id===write.id))return{error:{code:'23505',message:'duplicate id'}};data[table].push({...write,id:write.id||crypto.randomUUID()});}else if(operation==='update'){for(const row of rows()){Object.assign(data[table].find(r=>r.id===row.id),write);}}if(armReadbackFailure&&operation){readbackFailure=true;armReadbackFailure=false;fault.textContent='ยกเลิกจำลองและโหลดใหม่';}return{data:{id:write?.id||rows()[0]?.id||'sample'},error:null};},
+    async single(){if(carDemo&&table==="car_installments"&&operation==="update")return carDemo.simulateWrite(data,rows(),write);data[table]??=[];if(operation==='insert'){if(data[table].some(r=>r.id===write.id))return{error:{code:'23505',message:'duplicate id'}};data[table].push({...write,id:write.id||crypto.randomUUID()});}else if(operation==='update'){for(const row of rows()){Object.assign(data[table].find(r=>r.id===row.id),write);}}if(armReadbackFailure&&operation){readbackFailure=true;armReadbackFailure=false;fault.textContent='ยกเลิกจำลองและโหลดใหม่';}return{data:{id:write?.id||rows()[0]?.id||'sample'},error:null};},
     async range(a,b){return readbackFailure?{data:null,error:{message:'จำลองโหลดข้อมูลกลับไม่สำเร็จ'}}:{data:rows().slice(a,b+1),error:null};},then(resolve,reject){if(operation==='delete')data[table]=(data[table]||[]).filter(r=>!rows().some(x=>x.id===r.id));return Promise.resolve({data:rows(),error:null}).then(resolve,reject);}};return q;
   }};
  window.financeSplashStartedAt=performance.now()-800;
@@ -84,7 +86,7 @@ try{
  const giftSample=screen==='index'&&params.get('gift')==='christmas';
  if(giftSample)label.textContent='TEST · กล่องคริสต์มาส · จำลองวันที่ 24 ธ.ค. · ข้อมูลตัวอย่าง';
  const previewApp=giftSample?original.replace('createDashboardRenderer({','createDashboardRenderer({getGiftDay:()=>'+JSON.stringify(today.slice(0,4)+'-12-24')+','):original;
- const source=previewApp.replace(clientImport,'const createClient=()=>window.modernDemoDb;').replace(/from '(\.\/[^']+)'/g,(_,path)=>"from '"+new URL(path,root).href+"'").replace(/import\('(\.\/[^']+)'\)/g,(_,path)=>"import('"+new URL(path,root).href+"')");
+ const source=(previewApp+(carDemo?'\n'+"import {installCarLink} from './car-link.js?v=124';\ninstallCarLink({$,db:supabase,state:()=>({owner:user?.id,id:editing.id,categories,transactions}),refresh:loadAll,toast:showAppToast,fail:txError,lock:lockFinanceForm,syncChild:syncTxSubcategory});":'')).replace(clientImport,'const createClient=()=>window.modernDemoDb;').replace(/from '(\.\/[^']+)'/g,(_,path)=>"from '"+new URL(path,root).href+"'").replace(/import\('(\.\/[^']+)'\)/g,(_,path)=>"import('"+new URL(path,root).href+"')");
  const script=document.createElement('script'),blob=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));script.type='module';script.src=blob;document.body.append(script);
  await new Promise((resolve,reject)=>{script.onload=resolve;script.onerror=reject;});URL.revokeObjectURL(blob);
  const navText=await(await fetch(new URL('app-nav.js?v=20261023-quality02&menus=22',root))).text();
@@ -112,6 +114,12 @@ try{
  await new Promise((resolve,reject)=>{selectionScript.onload=resolve;selectionScript.onerror=reject;});URL.revokeObjectURL(selectionBlob);
  await loadScript('summary-layout.js?v=20261023-quality02&summary=02&period=17');
  const requestedPage=(params.get('page')||location.hash.slice(1));if(['summary','transactions','settings','debts','accounts','categories','bills','budget'].includes(requestedPage))window.dispatchEvent(new CustomEvent('finance:navigate',{detail:requestedPage}));
+ }
+ if(carDemo&&params.has('start')){
+  window.openTx();
+  const category=document.getElementById('txCategory'),child=document.getElementById('txSubcategory');
+  category.value='car';category.dispatchEvent(new Event('change'));
+  child.value='ค่างวดรถ';child.dispatchEvent(new Event('change'));
  }
  window.dispatchEvent(new Event('myfinance:preview-ready'));
 }catch(error){document.body.replaceChildren();const message=document.createElement('p');message.className='modern-start';message.textContent='เปิดตัวอย่างไม่สำเร็จ กรุณาโหลดหน้าใหม่';document.body.append(message);console.error(error);}
