@@ -24,6 +24,7 @@ export function installCarLink({$,db,state,refresh,toast,fail,lock,syncChild}) {
  }
  function render(){
   const active=selected()||!!linked;
+  if(!active&&!key){share.disabled=true;field.classList.add('hidden');return}
   field.classList.toggle('hidden',!active);
   share.disabled=!active;
   const row=active&&choose();

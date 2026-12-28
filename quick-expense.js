@@ -54,6 +54,7 @@ export function mountQuick(root,get,save){
  if(el('input')&&!el('input').checked){msg.textContent='กรุณาตรวจรายการที่อาจซ้ำ';return}
  const rows=batch.map((t,i)=>{const [cat,acc]=out.querySelectorAll('.qe-row')[i].querySelectorAll('select');return {...t,category_id:cat.value,account_id:acc.value||null,subcategory:cat.value===t.category_id?t.subcategory:null}});
  if(rows.some(r=>!r.category_id)){msg.textContent='กรุณาเลือกหมวดให้ครบ';return}
+ if(rows.some(r=>r.subcategory==='ค่างวดรถ'||/^ค่างวดรถ/.test(r.description.trim()))){msg.textContent='กรุณาบันทึกค่างวดรถผ่านปุ่ม + แล้วเลือก รถยนต์ → ค่างวดรถ เพื่อตัดงวด';return}
  if(s.preview){msg.textContent='ทดสอบผ่าน · ไม่ได้บันทึกเงินจริง';return}
  busy=true;root.querySelectorAll('button,textarea,select,input').forEach(x=>x.disabled=true);msg.textContent='กำลังบันทึก…';
  try{await save(rows);input.value='';clear();msg.textContent='บันทึกแล้ว '+rows.length+' รายการ';chips()}

@@ -66,8 +66,8 @@ try{
  data.car_installments=[{id:'car-sample',user_id:owner,installment_no:1,due_date:month+'-20',scheduled_amount:6000,partner_amount:null,my_amount:null,status:'pending'}];
  data.car_expenses=[{id:'fuel-sample',user_id:owner,expense_type:'fuel',expense_date:day(1),description:'เติมน้ำมัน',amount:800,created_at:today+'T00:00:00Z'}];
  data.finance_subcategories=[{id:'home-cook',user_id:owner,category_id:'food',name:'อาหารทำเอง',is_active:true}];
- const carDemo=screen==='index'&&params.get('carLink')==='1'?await import('./car-mock.js?v=124'):null;
- if(carDemo){carDemo.simulateSchedule(data,month,owner);label.textContent='TEST · ค่างวดรถ · ข้อมูลจำลองเท่านั้น';}
+ const carDemo=screen==='index'?await import('./car-mock.js?v=124'):null;
+ if(carDemo){carDemo.simulateSchedule(data,month,owner);if(params.has('carLink'))label.textContent='TEST · ค่างวดรถ · ข้อมูลจำลองเท่านั้น';}
  const channel={on(){return this;},subscribe(){return this;}};
  window.modernDemoDb={auth:{getSession:async()=>({data:{session:{user}},error:null}),getUser:async()=>({data:{user}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signOut:async()=>({error:{message:'นี่คือหน้าตัวอย่าง ไม่ได้เชื่อมต่อบัญชีจริง'}})},
   channel:()=>channel,removeChannel(){},rpc:async(name)=>name==='export_finance_backup_v2'?({data:{format:'my-finance-backup',version:2,owner_id:owner,exported_at:new Date().toISOString(),data:Object.fromEntries(['categories','accounts','transactions','bills','debts','budgets','salary_records','car_installments','car_expenses','rent_records','finance_subcategories'].map(t=>[t,data[t]||[]]))},error:null}):({data:null,error:null}),from(table){
@@ -80,13 +80,13 @@ try{
     async range(a,b){return readbackFailure?{data:null,error:{message:'จำลองโหลดข้อมูลกลับไม่สำเร็จ'}}:{data:rows().slice(a,b+1),error:null};},then(resolve,reject){if(operation==='delete')data[table]=(data[table]||[]).filter(r=>!rows().some(x=>x.id===r.id));return Promise.resolve({data:rows(),error:null}).then(resolve,reject);}};return q;
   }};
  window.financeSplashStartedAt=performance.now()-800;
- const original=await (await fetch(new URL(screen==='index'?'app.js?v=20261023-quality02&payments=14&splash=02&summary=02&period=17&stability=22&billfix=24&home=26&credit=26&daily=27&review=29&gift=30':screen+'.js',root))).text();
+ const original=await (await fetch(new URL(screen==='index'?'app.js?v=20261023-quality02&payments=14&splash=02&summary=02&period=17&stability=22&billfix=24&home=26&credit=26&daily=27&review=29&gift=30&smart=121&quick=123&car=124':screen+'.js',root))).text();
  const clientImport=/^import\s*\{\s*createClient\s*\}\s*from .*$/m;
  if(!clientImport.test(original))throw Error('หน้าตัวอย่างต้องอัปเดตให้ตรงกับแอป');
  const giftSample=screen==='index'&&params.get('gift')==='christmas';
  if(giftSample)label.textContent='TEST · กล่องคริสต์มาส · จำลองวันที่ 24 ธ.ค. · ข้อมูลตัวอย่าง';
  const previewApp=giftSample?original.replace('createDashboardRenderer({','createDashboardRenderer({getGiftDay:()=>'+JSON.stringify(today.slice(0,4)+'-12-24')+','):original;
- const source=(previewApp+(carDemo?'\n'+"import {installCarLink} from './car-link.js?v=124';\ninstallCarLink({$,db:supabase,state:()=>({owner:user?.id,id:editing.id,categories,transactions}),refresh:loadAll,toast:showAppToast,fail:txError,lock:lockFinanceForm,syncChild:syncTxSubcategory});":'')).replace(clientImport,'const createClient=()=>window.modernDemoDb;').replace(/from '(\.\/[^']+)'/g,(_,path)=>"from '"+new URL(path,root).href+"'").replace(/import\('(\.\/[^']+)'\)/g,(_,path)=>"import('"+new URL(path,root).href+"')");
+ const source=previewApp.replace(clientImport,'const createClient=()=>window.modernDemoDb;').replace(/from '(\.\/[^']+)'/g,(_,path)=>"from '"+new URL(path,root).href+"'").replace(/import\('(\.\/[^']+)'\)/g,(_,path)=>"import('"+new URL(path,root).href+"')");
  const script=document.createElement('script'),blob=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));script.type='module';script.src=blob;document.body.append(script);
  await new Promise((resolve,reject)=>{script.onload=resolve;script.onerror=reject;});URL.revokeObjectURL(blob);
  const navText=await(await fetch(new URL('app-nav.js?v=20261023-quality02&menus=22',root))).text();

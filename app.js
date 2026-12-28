@@ -1,4 +1,4 @@
-import {mountQuick} from './quick-expense.js?v=123';
+import {mountQuick} from './quick-expense.js?v=124';
 import {renderFinanceReview,resetFinanceReview} from './finance-review.js?v=20261023-quality02&review=120';
 import {smart,resetSmart,similar} from './smart.js?v=20261023-quality02&smart=121';
 import {createCapacityMonitor} from './app-storage.js?v=20261023-quality02';
@@ -1383,3 +1383,6 @@ $('localPushBtn')?.addEventListener('click',async e=>{
 navigator.serviceWorker?.addEventListener('message',event=>{if(event.data?.type==='push-received')showPushReceipt(event.data);});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&user)void readPushReceipt();});
 
+
+import {installCarLink} from './car-link.js?v=124a';
+installCarLink({$,db:supabase,state:()=>({owner:user?.id,id:editing.id,categories,transactions}),refresh:loadAll,toast:showAppToast,fail:txError,lock:lockFinanceForm,syncChild:syncTxSubcategory});
