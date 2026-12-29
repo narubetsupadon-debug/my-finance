@@ -99,6 +99,12 @@ try{
    document.getElementById('ledgerCheck')?.querySelector('button')?.click();
   };
   note.append(simulate);
+  data.car_installments=data.car_installments.filter(i=>i.status!=='paid'||i.installment_no===22);
+  const example=data.car_installments.find(i=>i.installment_no===22);
+  if(example){
+   Object.assign(example,{transaction_id:'demo-car',payment_date:example.due_date,account_id:'bank'});
+   data.transactions.push({...transaction('demo-car','ค่างวดรถ 22/60',3900,'car',example.due_date),source:'car_installment'});
+  }
   data.transactions.push({...data.transactions[0],id:'demo-repeated-coffee'});
  }
  const source=candidate.replace(clientImport,'const createClient=()=>window.modernDemoDb;').replace(/from '(\.\/[^']+)'/g,(_,path)=>"from '"+new URL(path,root).href+"'").replace(/import\('(\.\/[^']+)'\)/g,(_,path)=>"import('"+new URL(path,root).href+"')");
