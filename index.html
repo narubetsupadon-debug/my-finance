@@ -45,7 +45,9 @@
 .child-preview summary{cursor:pointer;padding:7px 4px;font-weight:600}
 .child-preview>div{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0}
 .child-preview span{border-radius:12px;padding:5px 9px;background:rgba(91,140,195,.12);overflow-wrap:anywhere;max-width:100%}
-</style></head>
+</style>
+<link rel="stylesheet" href="./home-lagoon.css?v=126">
+</head>
 <body>
 <div id="authSplash" class="auth-splash" role="status" aria-live="polite" aria-label="กำลังเปิด My Finance">
   <div class="auth-splash-card">
@@ -150,8 +152,9 @@
         </div>
 
         
-        <div class="bill-month-strip section"><button type="button" id="homeBillStatus" class="text-action" data-page-jump="bills">ดูบิลเดือนนี้ ›</button><small id="homeBillStatusNote"></small></div>
         <section id="quickExpense" class="card section" aria-label="บันทึกรายจ่ายด่วน"></section>
+        <div class="bill-month-strip section"><button type="button" id="homeBillStatus" class="text-action" data-page-jump="bills">ดูบิลเดือนนี้ ›</button><small id="homeBillStatusNote"></small></div>
+
         <details class="card quick-capture section"><summary>บันทึกด่วนตามหมวด</summary>
           
           <div id="quickAdd" class="quick-grid"></div>
@@ -308,8 +311,8 @@
 
         <section class="card settings-card section" aria-labelledby="appVersionTitle">
           <div class="settings-title"><span aria-hidden="true">ⓘ</span><div><h3 id="appVersionTitle">เกี่ยวกับ My Finance</h3><p>เวอร์ชันของแอปที่กำลังเปิดอยู่</p></div></div>
-          <div class="setting-row"><div><b>เวอร์ชันแอป</b><small>อัปเดต <time id="appReleaseDate" datetime="2026-12-29">29 ธันวาคม 2569</time></small></div><strong id="appVersion" class="pill" aria-label="เวอร์ชัน 1.2.5">1.2.5</strong></div>
-          <details class="section"><summary>มีอะไรใหม่ในรุ่นนี้</summary><p>เปิด “ตรวจยอดและรายการซ้ำ” ในหน้ารายการเพื่อเทียบค่างวดกับรายจ่ายของเดือนที่เลือก</p><p>เพิ่มคำเตือนรายการซ้ำเมื่อแก้ไขและบันทึกด่วน หากออฟไลน์ให้เปิดฟอร์มค้างไว้แล้วกดบันทึกอีกครั้งเมื่อเชื่อมต่อได้</p></details>
+          <div class="setting-row"><div><b>เวอร์ชันแอป</b><small>อัปเดต <time id="appReleaseDate" datetime="2026-12-30">30 ธันวาคม 2569</time></small></div><strong id="appVersion" class="pill" aria-label="เวอร์ชัน 1.2.6">1.2.6</strong></div>
+          <details class="section"><summary>มีอะไรใหม่ในรุ่นนี้</summary><p>หน้าแรกธีม Lagoon แสดงยอดวันนี้และงบคงเหลือชัดขึ้น ทั้งธีมสว่างและมืด</p><p>บันทึกด่วนอยู่ใต้งบคงเหลือแล้ว เลื่อนลงเพื่อดูบิลและรายการล่าสุด</p></details>
         </section>
 
         <details class="card settings-guide section" id="appUsageGuide">

@@ -18,6 +18,7 @@ try{
  const response=await fetch(new URL(screen+'.html',root));if(!response.ok)throw Error('เปิดหน้าตัวอย่างไม่สำเร็จ');
  const parsed=new DOMParser().parseFromString(await response.text(),'text/html');
  for(const link of parsed.querySelectorAll('link[rel=stylesheet]')){
+  if(lagoon&&link.getAttribute('href').includes('home-lagoon.css'))continue;
   const copy=link.cloneNode();copy.href=new URL(link.getAttribute('href'),root);
   if(copy.id==='darkThemeStylesheet')copy.media=dark?'all':'not all';document.head.append(copy);
  }
@@ -74,7 +75,7 @@ try{
  data.finance_subcategories=[{id:'home-cook',user_id:owner,category_id:'food',name:'อาหารทำเอง',is_active:true}];
  const carDemo=screen==='index'?await import('./car-mock.js?v=124'):null;
  if(carDemo){carDemo.simulateSchedule(data,month,owner);if(params.has('carLink'))label.textContent='TEST · ค่างวดรถ · ข้อมูลจำลองเท่านั้น';}
- if(lagoon){label.textContent='TEST · Lagoon · ข้อมูลจำลอง';const quick=document.getElementById('quickExpense'),originalPlace=document.createComment('quick');quick.before(originalPlace);const arrange=()=>document.querySelector('#dashboardPage .daily-overview').after(quick);arrange();const compare=document.createElement('button');compare.textContent='ดูแบบเดิม';compare.onclick=()=>{const link=document.querySelector('link[href*="lagoon.css"]');link.disabled=!link.disabled;if(link.disabled)originalPlace.after(quick);else arrange();compare.textContent=link.disabled?'ดูแบบใหม่':'ดูแบบเดิม'};note.insertBefore(compare,theme);}
+ if(lagoon){label.textContent='TEST · Lagoon · ข้อมูลจำลอง';const quick=document.getElementById('quickExpense'),originalPlace=document.createComment('quick');document.querySelector('#dashboardPage .quick-capture').before(originalPlace);const arrange=()=>document.querySelector('#dashboardPage .daily-overview').after(quick);arrange();const compare=document.createElement('button');compare.textContent='ดูแบบเดิม';compare.onclick=()=>{const link=document.querySelector('link[href*="lagoon.css"]');link.disabled=!link.disabled;if(link.disabled)originalPlace.after(quick);else arrange();compare.textContent=link.disabled?'ดูแบบใหม่':'ดูแบบเดิม'};note.insertBefore(compare,theme);}
  const channel={on(){return this;},subscribe(){return this;}};
  window.modernDemoDb={auth:{getSession:async()=>({data:{session:{user}},error:null}),getUser:async()=>({data:{user}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signOut:async()=>({error:{message:'นี่คือหน้าตัวอย่าง ไม่ได้เชื่อมต่อบัญชีจริง'}})},
   channel:()=>channel,removeChannel(){},rpc:async(name)=>name==='export_finance_backup_v2'?({data:{format:'my-finance-backup',version:2,owner_id:owner,exported_at:new Date().toISOString(),data:Object.fromEntries(['categories','accounts','transactions','bills','debts','budgets','salary_records','car_installments','car_expenses','rent_records','finance_subcategories'].map(t=>[t,data[t]||[]]))},error:null}):({data:null,error:null}),from(table){
