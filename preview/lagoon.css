@@ -1,0 +1,54 @@
+/* Lagoon | preview */
+html[data-resolved-theme=light] body{background:#f3f7f6!important;--primary:#08786e;--primary2:#06665f;--text:#133138;--line:#e0eae8}
+html body .modern-preview-note{padding:5px 15px;background:#e3f3ed;color:#156a5f;align-items:center}
+html body .modern-preview-note button{color:#126454;padding:5px 12px}
+#app .topin{padding-block:10px!important;min-height:0!important}
+#app .brand{font-size:19px!important;letter-spacing:-.4px}
+#app .brand+.muted{display:none!important}
+#app #openSettingsTop{border:0!important;background:#e5f4ef!important;color:#155c55!important;border-radius:22px!important;padding-inline:14px!important}
+#app #syncStatusBar{margin-block:0!important;padding-block:4px!important}
+#app #dashboardPage .home-welcome{margin:0 2px 14px!important;padding:0!important}
+#app #dashboardPage #helloTitle{font-size:clamp(16px,4vw,21px)!important;line-height:1.5!important;letter-spacing:0!important;max-width:none!important}
+#app #dashboardPage #todayLabel{margin-bottom:3px!important}
+#app #dashboardPage .daily-overview{gap:12px!important;margin:0!important}
+#app #dashboardPage .spent-panel{background:#07535a url(./lagoon.svg) right center/cover no-repeat!important;color:white!important;border:none!important;box-shadow:0 7px 18px #063e4217!important;padding:18px 20px 10px!important;border-radius:23px!important;min-height:154px!important;isolation:isolate}
+#app #dashboardPage .spent-panel:before,#app #dashboardPage .spent-panel:after{display:none!important}
+#app #dashboardPage .spent-panel .daily-label span{display:none!important}
+#app #dashboardPage .spent-panel .daily-label{color:#d7f7ee!important;font-weight:500!important}
+#app #dashboardPage #todaySpent{letter-spacing:.01em!important;margin:4px 0 8px!important;font-weight:650!important;font-size:min(40px,calc(112cqi / var(--amount-chars,12)))!important;line-height:1.35!important;font-variant-numeric:tabular-nums}
+#app #todayCount{color:white!important;background:#ffffff20;border:1px solid #ffffff23;border-radius:18px;padding:4px 10px}
+#app #viewToday{color:#fff!important;font-size:12px!important}
+#app #dashboardPage #budgetCard{min-height:0!important;padding:16px 19px!important;gap:4px 14px!important;border-radius:21px!important}
+#app #dashboardPage #budgetRemainDash{letter-spacing:.015em!important;font-variant-numeric:tabular-nums}
+#app #budgetCard .budget-reference{margin-top:5px!important;padding-top:8px!important}
+#app #budgetCard .budget-reference:before{content:"ใช้ไป  "}
+#app #budgetCard #budgetRingDash:not(.is-over){background:conic-gradient(#0b9183 var(--progress,0%),#b9dcd755 0)!important}
+#app #dashboardPage .bill-month-strip{margin:10px 0!important;padding:4px 12px!important;border-radius:14px!important}
+#app #dashboardPage #quickExpense{margin-top:10px!important;border-radius:20px!important;padding:16px!important}
+#app #quickExpense button{background:#08796e!important}
+#app #quickExpense .qe-picks button{background:#e5f4ef!important;color:#13584f!important}
+#app #quickExpense textarea{border-color:#85a99e66!important}
+html[data-resolved-theme=light] #app :is(.card,.daily-panel:not(.spent-panel)){box-shadow:0 4px 16px #143e4006!important;border:1px solid #e0ebe8!important}
+html[data-resolved-theme=light] #app :is(.text-action:not(#viewToday),.navbtn.active){color:#08776c!important}
+html[data-resolved-theme=light] #app .btn.primary{background:#08796e!important}
+body .mobile-app-nav .app-nav-tab{white-space:nowrap!important;min-width:0!important;font-size:clamp(10px,2.7vw,12px)!important}
+body .mobile-app-nav .app-nav-tab.active,body .mobile-app-nav .app-nav-tab[aria-current=page]{background:#dfF3eb!important;color:#09685e!important}
+body .mobile-app-nav .app-nav-capture .app-nav-icon{background:#08786e!important;color:white!important}
+@media(max-width:820px){
+ #app .layout,#app .content,#app #dashboardPage{padding-top:0!important;margin-top:0!important}
+ #app #dashboardPage .home-welcome{margin-top:8px!important}
+}
+
+#app #dashboardPage #helloTitle{text-wrap:balance!important}
+html.refined-ui body nav.mobile-app-nav button.app-nav-tab[aria-current="page"]{background:#def3ec!important;color:#086354!important}
+html[data-resolved-theme=dark] .modern-preview-note{background:#132b32!important;color:#d6ece9!important}
+#app #quickExpense .qe-top button{color:white!important}
+@media(max-width:365px){html body .modern-preview-note{font-size:10px;padding-inline:7px;gap:4px}html body .modern-preview-note button{padding-inline:7px}}
+
+html[data-resolved-theme=dark] #app .topbar,html[data-resolved-theme=dark] #app .topin{background:#101b28!important;border-color:#263240!important}
+html[data-resolved-theme=dark] #app .brand{color:#ecf7f5!important}
+html[data-resolved-theme=dark] #app #dashboardPage #budgetCard:not(:has(.is-over)) #budgetRemainDash{color:#64ddbc!important}
+html[data-resolved-theme=dark] #app #budgetCard:has(.is-over) #budgetRemainDash{color:#ff9f99!important}
+html[data-resolved-theme=dark] #app #quickExpense .qe-picks button,html[data-resolved-theme=dark] #app #openSettingsTop{background:#193939!important;color:#a6e9db!important}
+html[data-resolved-theme=dark] #app #quickExpense textarea::placeholder{color:#99abbc!important}
+html[data-resolved-theme=dark] #app #dashboardPage{background:transparent!important}

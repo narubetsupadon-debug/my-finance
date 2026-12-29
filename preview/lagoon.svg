@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 180" preserveAspectRatio="xMaxYMid slice">
+<defs><linearGradient id="sky" x2="1" y2=".45"><stop stop-color="#063f48"/><stop offset=".6" stop-color="#097971"/><stop offset="1" stop-color="#56b9a7"/></linearGradient>
+<linearGradient id="veil"><stop stop-color="#053841"/><stop offset="1" stop-color="#053841" stop-opacity="0"/></linearGradient></defs>
+<path fill="url(#sky)" d="M0 0h400v180H0z"/>
+<g fill="#fdf2c5"><circle cx="328" cy="63" r="55" opacity=".08"/><circle cx="328" cy="63" r="38" opacity=".16"/><circle cx="328" cy="63" r="23" fill="#ffdf90"/></g>
+<path fill="#8bd3b3" d="M137 141Q203 79 240 92T310 83T400 57V180H137Z"/>
+<path fill="#40ad98" d="M80 159Q147 90 221 104T346 96T400 73V180H80Z"/>
+<path fill="#13887d" d="M0 128Q73 140 161 112T297 118T400 95V180H0Z"/>
+<path fill="#075c5e" d="M0 110Q100 161 209 129T400 122V180H0Z"/>
+<path fill="#04404b" d="M0 116Q149 112 230 137T400 125V180H0Z"/>
+<path fill="url(#veil)" d="M0 0H298V180H0Z"/>
+<path d="M251 45q6-1 9 4q1-6 8-8m5 16q4-1 6 3q1-4 6-6" fill="none" stroke="#e4faf0" stroke-width="1.6" stroke-linecap="round"/></svg>
