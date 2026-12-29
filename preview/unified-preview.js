@@ -99,11 +99,10 @@ try{
    document.getElementById('ledgerCheck')?.querySelector('button')?.click();
   };
   note.append(simulate);
-  data.car_installments=data.car_installments.filter(i=>i.status!=='paid'||i.installment_no===22);
-  const example=data.car_installments.find(i=>i.installment_no===22);
-  if(example){
-   Object.assign(example,{transaction_id:'demo-car',payment_date:example.due_date,account_id:'bank'});
-   data.transactions.push({...transaction('demo-car','ค่างวดรถ 22/60',3900,'car',example.due_date),source:'car_installment'});
+  for(const i of data.car_installments.filter(x=>x.status==='paid')){
+   const id='demo-car-'+i.installment_no;
+   Object.assign(i,{transaction_id:id,payment_date:i.due_date,account_id:'bank'});
+   data.transactions.push({...transaction(id,'ค่างวดรถ '+i.installment_no+'/60',i.installment_no===22?3900:i.my_amount,'car',i.due_date),source:'car_installment'});
   }
   data.transactions.push({...data.transactions[0],id:'demo-repeated-coffee'});
  }
