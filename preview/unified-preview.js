@@ -86,7 +86,22 @@ try{
  const giftSample=screen==='index'&&params.get('gift')==='christmas';
  if(giftSample)label.textContent='TEST · กล่องคริสต์มาส · จำลองวันที่ 24 ธ.ค. · ข้อมูลตัวอย่าง';
  const previewApp=giftSample?original.replace('createDashboardRenderer({','createDashboardRenderer({getGiftDay:()=>'+JSON.stringify(today.slice(0,4)+'-12-24')+','):original;
- const source=previewApp.replace(clientImport,'const createClient=()=>window.modernDemoDb;').replace(/from '(\.\/[^']+)'/g,(_,path)=>"from '"+new URL(path,root).href+"'").replace(/import\('(\.\/[^']+)'\)/g,(_,path)=>"import('"+new URL(path,root).href+"')");
+ let candidate=previewApp;
+ if(screen==='index'&&params.has('checks')){
+  candidate=(await import('./stage-125.js')).stage(previewApp);
+  label.textContent='TEST · 1.2.5 · ข้อมูลจำลอง';
+  note.style.flexWrap='wrap';
+  const simulate=document.createElement('button');simulate.type='button';simulate.textContent='จำลองเน็ตหลุด';
+  simulate.onclick=()=>{
+   const off=document.documentElement.dataset.demoOffline!=='yes';
+   document.documentElement.dataset.demoOffline=off?'yes':'no';
+   simulate.textContent=off?'กลับมาออนไลน์':'จำลองเน็ตหลุด';
+   document.getElementById('ledgerCheck')?.querySelector('button')?.click();
+  };
+  note.append(simulate);
+  data.transactions.push({...data.transactions[0],id:'demo-repeated-coffee'});
+ }
+ const source=candidate.replace(clientImport,'const createClient=()=>window.modernDemoDb;').replace(/from '(\.\/[^']+)'/g,(_,path)=>"from '"+new URL(path,root).href+"'").replace(/import\('(\.\/[^']+)'\)/g,(_,path)=>"import('"+new URL(path,root).href+"')");
  const script=document.createElement('script'),blob=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));script.type='module';script.src=blob;document.body.append(script);
  await new Promise((resolve,reject)=>{script.onload=resolve;script.onerror=reject;});URL.revokeObjectURL(blob);
  const navText=await(await fetch(new URL('app-nav.js?v=20261023-quality02&menus=22',root))).text();
