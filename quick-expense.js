@@ -55,6 +55,9 @@ export function mountQuick(root,get,save){
  const rows=batch.map((t,i)=>{const [cat,acc]=out.querySelectorAll('.qe-row')[i].querySelectorAll('select');return {...t,category_id:cat.value,account_id:acc.value||null,subcategory:cat.value===t.category_id?t.subcategory:null}});
  if(rows.some(r=>!r.category_id)){msg.textContent='กรุณาเลือกหมวดให้ครบ';return}
  if(rows.some(r=>r.subcategory==='ค่างวดรถ'||/^ค่างวดรถ/.test(r.description.trim()))){msg.textContent='กรุณาบันทึกค่างวดรถผ่านปุ่ม + แล้วเลือก รถยนต์ → ค่างวดรถ เพื่อตัดงวด';return}
+ const fresh=get();
+ const possible=rows.filter((r,i)=>[...fresh.transactions,...rows.slice(0,i)].some(x=>x.type===r.type&&x.status!=='cancelled'&&x.transaction_date===r.transaction_date&&Number(x.amount)===r.amount&&(norm(x.description)===norm(r.description)||fresh.similar(x.description,r.description)||fresh.duplicate(r,[x]).length)));
+ if(possible.length&&!el('input')?.checked&&!confirm('พบรายการคล้ายกัน '+possible.length+' รายการ เช่น '+possible[0].description+' · ยืนยันบันทึกเพิ่มหรือไม่?'))return;
  if(s.preview){msg.textContent='ทดสอบผ่าน · ไม่ได้บันทึกเงินจริง';return}
  busy=true;root.querySelectorAll('button,textarea,select,input').forEach(x=>x.disabled=true);msg.textContent='กำลังบันทึก…';
  try{await save(rows);input.value='';clear();msg.textContent='บันทึกแล้ว '+rows.length+' รายการ';chips()}

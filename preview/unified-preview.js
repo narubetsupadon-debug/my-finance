@@ -80,7 +80,7 @@ try{
     async range(a,b){return readbackFailure?{data:null,error:{message:'จำลองโหลดข้อมูลกลับไม่สำเร็จ'}}:{data:rows().slice(a,b+1),error:null};},then(resolve,reject){if(operation==='delete')data[table]=(data[table]||[]).filter(r=>!rows().some(x=>x.id===r.id));return Promise.resolve({data:rows(),error:null}).then(resolve,reject);}};return q;
   }};
  window.financeSplashStartedAt=performance.now()-800;
- const original=await (await fetch(new URL(screen==='index'?'app.js?v=20261023-quality02&payments=14&splash=02&summary=02&period=17&stability=22&billfix=24&home=26&credit=26&daily=27&review=29&gift=30&smart=121&quick=123&car=124':screen+'.js',root))).text();
+ const original=await (await fetch(new URL(screen==='index'?'app.js?v=20261023-quality02&payments=14&splash=02&summary=02&period=17&stability=22&billfix=24&home=26&credit=26&daily=27&review=29&gift=30&smart=121&quick=123&car=124&checks=125':screen+'.js',root))).text();
  const clientImport=/^import\s*\{\s*createClient\s*\}\s*from .*$/m;
  if(!clientImport.test(original))throw Error('หน้าตัวอย่างต้องอัปเดตให้ตรงกับแอป');
  const giftSample=screen==='index'&&params.get('gift')==='christmas';
@@ -88,7 +88,7 @@ try{
  const previewApp=giftSample?original.replace('createDashboardRenderer({','createDashboardRenderer({getGiftDay:()=>'+JSON.stringify(today.slice(0,4)+'-12-24')+','):original;
  let candidate=previewApp;
  if(screen==='index'&&params.has('checks')){
-  candidate=(await import('./stage-125.js')).stage(previewApp);
+  candidate=previewApp.replace('fail:txError});', "fail:txError,offline:()=>!navigator.onLine||document.documentElement.dataset.demoOffline==='yes'});document.getElementById('ledgerCheck').open=true;");
   label.textContent='TEST · 1.2.5 · ข้อมูลจำลอง';
   note.style.flexWrap='wrap';
   const simulate=document.createElement('button');simulate.type='button';simulate.textContent='จำลองเน็ตหลุด';

@@ -1,4 +1,4 @@
-import {mountQuick} from './quick-expense.js?v=124';
+import {mountQuick} from './quick-expense.js?v=125';
 import {renderFinanceReview,resetFinanceReview} from './finance-review.js?v=20261023-quality02&review=120';
 import {smart,resetSmart,similar} from './smart.js?v=20261023-quality02&smart=121';
 import {createCapacityMonitor} from './app-storage.js?v=20261023-quality02';
@@ -1141,9 +1141,9 @@ $('txForm').onsubmit=async e=>{
   if(originalRow?.category_id===row.category_id&&originalRow.subcategory)allowedSubcategories.push(originalRow.subcategory);
   if(!allowedSubcategories.includes(row.subcategory))row.subcategory=null;
   
- if(!editing.id&&!duplicateOverride){
+ if(!duplicateOverride&&row.status!=="cancelled"&&(!originalRow||["type","amount","transaction_date","description","category_id"].some(k=>String(row[k])!==String(originalRow[k])))){
   const slipMatches=appliedSlip&&row.transaction_date===appliedSlip.transaction_date&&Math.round(row.amount*100)===Math.round(appliedSlip.amount*100)?findSlipCandidates(row,transactions):[];
-  const duplicates=[...new Map([...findDuplicateCandidates(row,transactions),...transactions.filter(t=>t.type===row.type&&t.status!=="cancelled"&&t.transaction_date===row.transaction_date&&Number(t.amount)===Number(row.amount)&&similar(row.description,t.description)),...slipMatches].map(x=>[x.id,x])).values()];
+  const duplicates=[...new Map([...findDuplicateCandidates(row,transactions,editing.id),...transactions.filter(t=>t.id!==editing.id&&t.type===row.type&&t.status!=="cancelled"&&t.transaction_date===row.transaction_date&&Number(t.amount)===Number(row.amount)&&similar(row.description,t.description)),...slipMatches].map(x=>[x.id,x])).values()];
   if(duplicates.length){
    const first=duplicates[0],warning=$('txDuplicateWarning');
    $('txDuplicateText').textContent='พบ '+duplicates.length+' รายการใกล้เคียง · '+fmtDate(first.transaction_date)+' · '+money(first.amount)+' · '+first.description;
@@ -1386,3 +1386,6 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 import {installCarLink} from './car-link.js?v=124a';
 installCarLink({$,db:supabase,state:()=>({owner:user?.id,id:editing.id,categories,transactions}),refresh:loadAll,toast:showAppToast,fail:txError,lock:lockFinanceForm,syncChild:syncTxSubcategory});
+
+import {installChecks} from './ledger-check.js?v=125';
+installChecks({$,db:supabase,state:()=>({rows:transactions,owner:user?.id}),toast:showAppToast,fail:txError});
