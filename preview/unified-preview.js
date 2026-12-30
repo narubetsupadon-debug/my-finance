@@ -114,6 +114,14 @@ try{
   }
   data.transactions.push({...data.transactions[0],id:'demo-repeated-coffee'});
  }
+ if(screen==='index'&&params.has('plan')){
+  label.textContent='TEST · 1.3.0 · ข้อมูลจำลอง';
+  const prev=new Date(Date.UTC(+today.slice(0,4),+today.slice(5,7)-2,1)).toISOString().slice(0,10);
+  data.transactions.push(transaction('prev-food','อาหาร',650,'food',prev),transaction('prev-rent','ค่าห้อง',2500,'rent',prev),transaction('prev-shop','ของใช้',320,'shop',prev),{...data.transactions[0],id:'possible-repeat'});
+  const {renderPlan}=await import('./month-plan.js?v=130');
+  window.renderMonthPlan=renderPlan;
+  candidate=candidate.replace('try{renderFinanceReview(reviewOptions)}','try{renderFinanceReview(reviewOptions);window.renderMonthPlan(reviewOptions,budgetTotals())}');
+ }
  const source=candidate.replace(clientImport,'const createClient=()=>window.modernDemoDb;').replace(/from '(\.\/[^']+)'/g,(_,path)=>"from '"+new URL(path,root).href+"'").replace(/import\('(\.\/[^']+)'\)/g,(_,path)=>"import('"+new URL(path,root).href+"')");
  const script=document.createElement('script'),blob=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));script.type='module';script.src=blob;document.body.append(script);
  await new Promise((resolve,reject)=>{script.onload=resolve;script.onerror=reject;});URL.revokeObjectURL(blob);
